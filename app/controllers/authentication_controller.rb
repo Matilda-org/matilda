@@ -34,7 +34,7 @@ class AuthenticationController < ApplicationController
     return if @user.otp_enabled?
 
     @user.generate_otp_secret!
-    @otp_qr_svg = RQRCode::QRCode.new(@user.otp_provisioning_uri).as_svg(module_size: 4, standalone: true, use_path: true)
+    @otp_qr_svg = RQRCode::QRCode.new(@user.otp_provisioning_uri).as_svg(module_size: 4, standalone: true, use_path: true, viewbox: true)
   end
 
   def otp_action

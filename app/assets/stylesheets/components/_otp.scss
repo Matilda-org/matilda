@@ -45,15 +45,17 @@
 // White frame keeps the QR readable whatever the card background
 .c-otp-qr {
   display: inline-block;
-  padding: 0.75rem;
+  // white padding doubles as the QR quiet zone scanners need
+  padding: 1rem;
   background-color: var(--bs-white);
   border: 1px solid var(--bs-gray-300);
   border-radius: 0.75rem;
 
   svg {
     display: block;
-    width: 180px;
-    height: 180px;
+    // the SVG has a viewBox: it scales, never crops
+    width: 200px;
+    height: 200px;
   }
 }
 
