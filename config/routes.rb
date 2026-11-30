@@ -10,6 +10,8 @@ Rails.application.routes.draw do
   get "authentication/recover-password", to: "authentication#recover_password", as: "authentication_recover_password"
   get "authentication/update-password/:id", to: "authentication#update_password", as: "authentication_update_password"
   post "authentication/login-action", to: "authentication#login_action", as: "authentication_login_action"
+  get "authentication/otp", to: "authentication#otp", as: "authentication_otp"
+  post "authentication/otp-action", to: "authentication#otp_action", as: "authentication_otp_action"
   post "authentication/recover-password-action", to: "authentication#recover_password_action", as: "authentication_recover_password_action"
   post "authentication/update-password-action/:id", to: "authentication#update_password_action", as: "authentication_update_password_action"
   get "authentication/logout", to: "authentication#logout", as: "authentication_logout"
@@ -29,6 +31,7 @@ Rails.application.routes.draw do
   post "users/edit-policies-action/:id", to: "users#edit_policies_action", as: "users_edit_policies_action"
   post "users/regenerate-password-action/:id", to: "users#regenerate_password_action", as: "users_regenerate_password_action"
   post "users/regenerate-api-key-action/:id", to: "users#regenerate_api_key_action", as: "users_regenerate_api_key_action"
+  post "users/reset-otp-action/:id", to: "users#reset_otp_action", as: "users_reset_otp_action"
   post "users/destroy-action/:id", to: "users#destroy_action", as: "users_destroy_action"
   post "users/toggle-prefer-action", to: "users#toggle_prefer_action", as: "users_toggle_prefer_action"
 

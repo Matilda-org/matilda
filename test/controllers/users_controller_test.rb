@@ -79,6 +79,23 @@ class UsersControllerTest < ActionController::TestCase
     assert_nil User.find_by(id: user.id)
   end
 
+  test "reset_otp_action" do
+    user = users(:two)
+    old_version = user.session_version
+
+    matilda_controller_endpoint(:post, :reset_otp_action,
+      params: { id: user.id },
+      policy: "users_edit_password",
+      title: "Reimposta verifica in due passaggi",
+      feedback: "Verifica in due passaggi reimpostata"
+    )
+
+    user.reload
+    assert_not user.otp_enabled?
+    assert_nil user.otp_secret
+    assert_equal old_version + 1, user.session_version
+  end
+
   test "dashboard groups assigned tasks by deadline and hides empty groups" do
     Task.create!(title: "Dash overdue", user: @user, deadline: Date.today - 2, accepted: true)
     Task.create!(title: "Dash upcoming", user: @user, project: projects(:one), deadline: Date.today + 2, accepted: true)

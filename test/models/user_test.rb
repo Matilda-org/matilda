@@ -125,4 +125,25 @@ class UserTest < ActiveSupport::TestCase
     assert_not_includes user.as_json.keys, "password_digest"
     assert_not_includes user.serializable_hash.keys, "password_digest"
   end
+
+  test "verify_otp! completes setup and rejects a replayed code" do
+    user = users(:one)
+    user.update!(otp_enabled_at: nil)
+    user.generate_otp_secret!
+    code = ROTP::TOTP.new(user.otp_secret).now
+
+    assert_not user.verify_otp!("000000") if code != "000000"
+    assert user.verify_otp!(code)
+    assert user.otp_enabled?
+    assert_not user.verify_otp!(code)
+    assert_not_includes user.as_json.keys, "otp_secret"
+  end
+
+  test "valid_session? requires a completed 2FA setup" do
+    user = users(:one)
+    assert user.valid_session?(user.session_version)
+
+    user.reset_otp!
+    assert_not user.valid_session?(user.session_version)
+  end
 end

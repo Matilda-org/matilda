@@ -2,7 +2,7 @@
 
 # AuthenticationController.
 class AuthenticationController < ApplicationController
-  before_action :limit_requests!, only: %i[login_action recover_password_action update_password_action first_run_action]
+  before_action :limit_requests!, only: %i[login_action otp_action recover_password_action update_password_action first_run_action]
   before_action do
     @_flash_disabled = true
     @_navbar_disabled = true
@@ -22,10 +22,36 @@ class AuthenticationController < ApplicationController
       return redirect_to authentication_login_path(user_login_params.except(:password))
     end
 
+    start_otp_challenge(@user, params[:redirect])
+    redirect_to authentication_otp_path
+  end
+
+  # Second login step: the authenticator code, preceded by the QR code setup
+  # when the user has not configured 2FA yet
+  def otp
+    @user = otp_pending_user
+    return redirect_to authentication_login_path unless @user
+    return if @user.otp_enabled?
+
+    @user.generate_otp_secret!
+    @otp_qr_svg = RQRCode::QRCode.new(@user.otp_provisioning_uri).as_svg(module_size: 4, standalone: true, use_path: true)
+  end
+
+  def otp_action
+    @user = otp_pending_user
+    return redirect_to authentication_login_path unless @user
+
+    unless @user.verify_otp!(params[:code])
+      flash[:danger] = "Codice non corretto"
+      return redirect_to authentication_otp_path
+    end
+
+    redirect = cookies.encrypted[:otp_pending]["redirect"]
+    cookies.delete(:otp_pending)
     ApplicationMailer.login_success_mail(@user.email, request.remote_ip).deliver_now
     sign_in(@user)
     # url_from drops anything pointing to another host
-    redirect_to url_from(params[:redirect]) || root_path
+    redirect_to url_from(redirect) || root_path
   end
 
   def recover_password; end
@@ -91,7 +117,8 @@ class AuthenticationController < ApplicationController
     end
 
     @user.update_policies(Users::Policy.policies.keys.reject { |key| key == "only_data_projects_as_member" })
-    sign_in(@user)
+    # 2FA is mandatory for the first user too: the session starts after the setup
+    start_otp_challenge(@user)
 
     begin
       require "rake"
@@ -102,10 +129,24 @@ class AuthenticationController < ApplicationController
       Rails.logger.error e.backtrace.join("\n")
     end
 
-    redirect_to root_path
+    redirect_to authentication_otp_path
   end
 
   private
+
+  # Password verified, code still missing: a short-lived cookie remembers who
+  # is logging in. The session version kills it if a reset happens meanwhile.
+  def start_otp_challenge(user, redirect = nil)
+    cookies.encrypted[:otp_pending] = {
+      value: { "user_id" => user.id, "session_version" => user.session_version, "redirect" => redirect },
+      expires: 10.minutes.from_now, httponly: true, secure: request.ssl?
+    }
+  end
+
+  def otp_pending_user
+    pending = cookies.encrypted[:otp_pending]
+    User.find_by(id: pending["user_id"], session_version: pending["session_version"]) if pending.is_a?(Hash)
+  end
 
   def recover_password_cache_key(token)
     "AuthenticationController/recover_password/#{token}"

@@ -39,6 +39,14 @@
         </a>
       </li>
       
+      <% if @user.otp_enabled? %>
+        <li <%= policy_guard('users_edit_password') %>>
+          <a class="dropdown-item" href="<%= users_actions_path(type: 'reset-otp', id: @user.id) %>" data-turbo-frame="action">
+            Reimposta 2FA
+          </a>
+        </li>
+      <% end %>
+
       <%# API key regeneration: always available on your own profile, policy-gated on others %>
       <% if @user.id == @session_user.id %>
         <li>

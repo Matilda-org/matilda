@@ -51,6 +51,7 @@ class UsersController < ApplicationController
     return render "users/actions/edit_policies" if @type == "edit-policies"
     return render "users/actions/regenerate_password" if @type == "regenerate-password"
     return render "users/actions/regenerate_api_key" if @type == "regenerate-api-key"
+    return render "users/actions/reset_otp" if @type == "reset-otp"
     return render "users/actions/destroy" if @type == "destroy"
 
     render partial: "shared/action-error"
@@ -142,6 +143,25 @@ class UsersController < ApplicationController
       feedback_args: {
         title: "Password rigenerata",
         subtitle: "La password di #{ERB::Util.h(@user.complete_name)} è stata rigenerata con successo. La nuova password è <b>#{ERB::Util.h(password)}</b>.".html_safe,
+        type: "success"
+      }
+    }
+  end
+
+  # Lost phone recovery: only an admin (same trust level as passwords) can
+  # reset the 2FA. The user is signed out and sets it up again at next login.
+  def reset_otp_action
+    return unless validate_policy!("users_edit_password")
+    return unless user_finder
+
+    @user.reset_otp!
+
+    render partial: "shared/action-feedback", locals: {
+      title: "Reimposta verifica in due passaggi",
+      turbo_frame: "_top",
+      feedback_args: {
+        title: "Verifica in due passaggi reimpostata",
+        subtitle: "#{@user.complete_name} dovrà configurare di nuovo l'app di autenticazione al prossimo accesso.",
         type: "success"
       }
     }

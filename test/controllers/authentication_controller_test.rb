@@ -18,12 +18,67 @@ class AuthenticationControllerTest < ActionController::TestCase
   end
 
   # Tests for POST login_action with valid credentials
-  test "should login with valid credentials" do
+  # The password alone never opens a session: the 2FA step comes first
+  test "should ask the authenticator code after valid credentials" do
     post :login_action, params: { email: @user.email, password: "password123" }
 
-    assert_redirected_to root_path
+    assert_redirected_to authentication_otp_path
+    assert_nil cookies.encrypted[:user_id]
+    assert_equal 0, ActionMailer::Base.deliveries.size
+  end
+
+  test "should login with a valid authenticator code" do
+    secret = enable_otp
+    post :login_action, params: { email: @user.email, password: "password123", redirect: "/projects" }
+    post :otp_action, params: { code: ROTP::TOTP.new(secret).now }
+
+    assert_redirected_to "http://test.host/projects"
     assert_equal @user.id, cookies.encrypted[:user_id]
+    assert_nil cookies.encrypted[:otp_pending]
     assert_equal 1, ActionMailer::Base.deliveries.size
+  end
+
+  test "should not login with a wrong authenticator code" do
+    secret = enable_otp
+    post :login_action, params: { email: @user.email, password: "password123" }
+    wrong = ROTP::TOTP.new(secret).now == "123456" ? "654321" : "123456"
+    post :otp_action, params: { code: wrong }
+
+    assert_redirected_to authentication_otp_path
+    assert_nil cookies.encrypted[:user_id]
+  end
+
+  test "should not accept a code without the password step" do
+    secret = enable_otp
+    post :otp_action, params: { code: ROTP::TOTP.new(secret).now }
+
+    assert_redirected_to authentication_login_path
+    assert_nil cookies.encrypted[:user_id]
+  end
+
+  test "should show the QR setup when 2FA is not configured" do
+    @user.reset_otp!
+    post :login_action, params: { email: @user.email, password: "password123" }
+    get :otp
+
+    assert_response :success
+    assert_select "svg"
+    secret = @user.reload.otp_secret
+    assert_not_nil secret
+
+    post :otp_action, params: { code: ROTP::TOTP.new(secret).now }
+    assert_redirected_to root_path
+    assert @user.reload.otp_enabled?
+  end
+
+  test "should drop a pending login after a 2FA reset" do
+    secret = enable_otp
+    post :login_action, params: { email: @user.email, password: "password123" }
+    @user.reset_otp!
+    @user.update!(otp_secret: secret)
+
+    post :otp_action, params: { code: ROTP::TOTP.new(secret).now }
+    assert_redirected_to authentication_login_path
   end
 
   # Tests for POST login_action with invalid credentials
@@ -114,11 +169,19 @@ class AuthenticationControllerTest < ActionController::TestCase
   end
 
   test "login ignores redirects to other hosts" do
+    secret = enable_otp
     post :login_action, params: { email: @user.email, password: "password123", redirect: "https://evil.example.com" }
+    post :otp_action, params: { code: ROTP::TOTP.new(secret).now }
     assert_redirected_to root_path
   end
 
   private
+
+  def enable_otp
+    secret = ROTP::Base32.random
+    @user.update!(otp_secret: secret, otp_enabled_at: Time.current, otp_last_step: nil)
+    secret
+  end
 
   def write_recovery_code
     code = SecureRandom.hex(4).upcase

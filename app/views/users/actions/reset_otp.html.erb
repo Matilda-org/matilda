@@ -1,0 +1,4 @@
+<%= render 'shared/action-container', title: 'Reimposta verifica in due passaggi' do %>
+  <%= render 'shared/confirmer', path: users_reset_otp_action_path(@user), danger: true,
+    message: "#{@user.complete_name} verrà disconnesso e dovrà configurare di nuovo Google Authenticator al prossimo accesso." %>
+<% end %>

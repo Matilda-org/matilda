@@ -44,6 +44,12 @@ class User < ApplicationRecord
   # policies apply to the API too. Regenerate with #regenerate_api_key.
   has_secure_token :api_key, length: 36
 
+  # TOTP second factor (Google Authenticator), mandatory for web sessions.
+  # The secret is stored before the first code confirms it: otp_enabled_at
+  # marks a completed setup. otp_last_step blocks replaying a used code.
+  encrypts :otp_secret
+  OTP_ISSUER = "Matilda"
+
   # HOOKS
   ############################################################
 
@@ -69,13 +75,51 @@ class User < ApplicationRecord
     cached_policies&.include?(policy)
   end
 
+  def otp_enabled?
+    otp_enabled_at.present?
+  end
+
+  # A web session needs the cookie version still current (see #session_version)
+  # and a completed 2FA setup: sessions predating the setup are rejected.
+  def valid_session?(cookie_session_version)
+    otp_enabled? && session_version == cookie_session_version.to_i
+  end
+
+  # OTP
+  ############################################################
+
+  def otp_provisioning_uri
+    ROTP::TOTP.new(otp_secret, issuer: OTP_ISSUER).provisioning_uri(email)
+  end
+
+  # Checks a code (one 30s step of drift allowed) and burns its time step, so
+  # the same code can't be used twice. The first valid code completes setup.
+  def verify_otp!(code)
+    return false if otp_secret.blank?
+
+    timestamp = ROTP::TOTP.new(otp_secret).verify(code.to_s.gsub(/\s/, ""), drift_behind: 30, after: otp_last_step.to_i * 30)
+    return false unless timestamp
+
+    update!(otp_last_step: timestamp / 30, otp_enabled_at: otp_enabled_at || Time.current)
+  end
+
+  # Admin reset (lost phone): a new setup is asked at the next login, and the
+  # version bump signs out every open session.
+  def reset_otp!
+    update!(otp_secret: nil, otp_enabled_at: nil, otp_last_step: nil, session_version: session_version + 1)
+  end
+
+  def generate_otp_secret!
+    update!(otp_secret: ROTP::Base32.random) if otp_secret.blank?
+  end
+
   # HELPERS
   ############################################################
 
   # Never expose secrets through serialization (as_json/to_json), so API
   # responses and any include: [:user] can't leak digests or API keys.
   def serializable_hash(options = nil)
-    super(options).except("password_digest", "api_key")
+    super(options).except("password_digest", "api_key", "otp_secret", "otp_last_step")
   end
 
   def complete_name

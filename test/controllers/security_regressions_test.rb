@@ -105,10 +105,6 @@ class SecurityRegressionsTest < ActionDispatch::IntegrationTest
 
   private
 
-  def sign_in_as(user)
-    post authentication_login_action_path, params: { email: user.email, password: "password123" }
-  end
-
   def grant(user, *policies)
     policies.each { |policy| user.users_policies.create!(policy: policy) }
   end

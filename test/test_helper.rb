@@ -37,6 +37,15 @@ class ActiveSupport::TestCase
   end
 end
 
+# Full web login through both steps: password, then a fresh authenticator code.
+class ActionDispatch::IntegrationTest
+  def sign_in_as(user, password: "password123")
+    user.update!(otp_secret: ROTP::Base32.random, otp_last_step: nil)
+    post authentication_login_action_path, params: { email: user.email, password: password }
+    post authentication_otp_action_path, params: { code: ROTP::TOTP.new(user.otp_secret).now }
+  end
+end
+
 # Shared helpers for API (/api/v1) integration tests.
 class ApiIntegrationTest < ActionDispatch::IntegrationTest
   def setup

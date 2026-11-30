@@ -1,0 +1,43 @@
+<div class="d-flex justify-content-center align-items-center h-min-vh-content">
+<div class="card shadow w-100 h-max-w-400">
+  <div class="card-body">
+    <h1 class="card-title text-center fs-4">Verifica in due passaggi</h1>
+    <h6 class="card-subtitle text-muted text-center">
+      <%= @user.otp_enabled? ? "Inserisci il codice generato dalla tua app di autenticazione" : "Configura Google Authenticator per completare l'accesso" %>
+    </h6>
+    <hr />
+    <%= render 'layouts/application/flash' %>
+
+    <% unless @user.otp_enabled? %>
+      <ol class="small ps-3">
+        <li>Installa Google Authenticator (o un'app TOTP equivalente) sul telefono.</li>
+        <li>Scansiona il QR code, oppure inserisci la chiave manualmente.</li>
+        <li>Scrivi qui sotto il codice a 6 cifre mostrato dall'app.</li>
+      </ol>
+      <div class="d-flex justify-content-center mb-2" role="img" aria-label="QR code per configurare l'app di autenticazione">
+        <%= raw @otp_qr_svg %>
+      </div>
+      <p class="text-center small mb-3">
+        Chiave: <code class="user-select-all"><%= @user.otp_secret.scan(/.{1,4}/).join(" ") %></code>
+      </p>
+    <% end %>
+
+    <%= form_tag authentication_otp_action_path, class: 'row', data: { turbo_frame: 'false', controller: 'form-loading' } do %>
+      <div class="col col-12 mb-3">
+        <label for="code" class="form-label">Codice di verifica</label>
+        <input type="text" class="form-control" id="code" name="code" value="" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" autofocus required>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center">
+        <a class="text-muted small" href="<%= authentication_login_path %>">Torna al login</a>
+        <button type="submit" class="btn btn-primary btn-form-submit" data-form-loading-target="submit">Verifica</button>
+      </div>
+    <% end %>
+
+    <% if @user.otp_enabled? %>
+      <hr />
+      <small class="text-muted">Hai perso l'accesso all'app? Chiedi a un amministratore di reimpostare la verifica in due passaggi.</small>
+    <% end %>
+  </div>
+</div>
+</div>

@@ -70,6 +70,7 @@ Ruby on Rails project management app. Uses Hotwire, Stimulus, Bootstrap, Sprocke
 - Shared partials (`shared/card`, `shared/page-header`, `shared/page-card`, `shared/feedback`) escape `title`/`subtitle`: pass `link_to`/`safe_join` output for HTML, never interpolated strings.
 - CSP is enforced (`config/initializers/content_security_policy.rb`): no inline scripts or `on*=` handlers; use Stimulus, or `javascript_tag nonce: true` when unavoidable.
 - Sessions: `sign_in`/`sign_out` in `ApplicationController`; the cookie carries `users.session_version`, bumped on every password change so old sessions die.
+- 2FA (TOTP, Google Authenticator) is mandatory for web sessions: `login_action` only sets a 10-minute `otp_pending` cookie and `AuthenticationController#otp` asks the code (or shows the QR setup when `otp_enabled_at` is blank). `User#valid_session?` rejects sessions of users without a completed setup. Lost phone: `users_edit_password` admins reset it (`reset_otp_action`, bumps `session_version`). API key auth is not affected.
 - `GET /jobsrun` requires `JOBS_TOKEN` (header `X-Jobs-Token` or `token` param) when that env var is set.
 
 ## UI conventions

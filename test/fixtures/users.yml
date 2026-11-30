@@ -6,6 +6,7 @@ one:
   email: mario.rossi@example.com
   password_digest: <%= BCrypt::Password.create('password123') %>
   api_key: test_api_key_user_one
+  otp_enabled_at: <%= Time.current %>
 
 two:
   id: 2
@@ -14,3 +15,4 @@ two:
   email: luisa.bianchi@example.com
   password_digest: <%= BCrypt::Password.create('securepass') %>
   api_key: test_api_key_user_two
+  otp_enabled_at: <%= Time.current %>

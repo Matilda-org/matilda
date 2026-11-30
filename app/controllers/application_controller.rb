@@ -88,8 +88,8 @@ class ApplicationController < ActionController::Base
 
   def validate_session_user!
     @session_user = User.find_by(id: @session_user_id) if @session_user_id
-    # Cookies issued before a password change carry an old version: reject them
-    return true if @session_user && @session_user.session_version == cookies.encrypted[:session_version].to_i
+    # Rejects cookies issued before a password change or a 2FA reset
+    return true if @session_user&.valid_session?(cookies.encrypted[:session_version])
 
     @session_user = nil
     sign_out
