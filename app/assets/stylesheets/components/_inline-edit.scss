@@ -1,6 +1,6 @@
 // Click-to-edit values of the task detail (tasks/shared/_inline-field).
-// The trigger keeps the look of the read-only value: only a soft highlight
-// and a pencil appear on hover/focus.
+// The trigger keeps the look of the read-only value, marked as editable at rest
+// (dotted underline + pencil, also on touch screens); hover/focus highlight it.
 turbo-frame.c-inline-edit {
   display: inline-block;
   max-width: 100%;
@@ -13,7 +13,7 @@ turbo-frame.c-inline-edit {
   align-items: baseline;
   gap: 0.35em;
   max-width: 100%;
-  // Short values (deadline, assignee, estimate) stay on one line; only the title wraps
+  // The deadline stays on one line; only the title wraps
   white-space: nowrap;
   margin: -0.1rem -0.25rem;
   padding: 0.1rem 0.25rem;
@@ -24,9 +24,14 @@ turbo-frame.c-inline-edit {
   border: 0;
   border-radius: 0.25rem;
   cursor: pointer;
+  text-decoration: underline dotted rgba(var(--bs-body-color-rgb), 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: background-color 0.15s ease-in-out;
 
   &:hover {
     background-color: rgba(var(--bs-body-color-rgb), 0.06);
+    text-decoration-color: rgba(var(--bs-body-color-rgb), 0.6);
   }
 
   &:focus-visible {
@@ -38,17 +43,12 @@ turbo-frame.c-inline-edit {
 .c-inline-edit__icon {
   flex-shrink: 0;
   font-size: 0.75em;
-  opacity: 0;
+  opacity: 0.4;
   transition: opacity 0.15s ease-in-out;
 
   .c-inline-edit__trigger:hover &,
   .c-inline-edit__trigger:focus-visible & {
-    opacity: 0.6;
-  }
-
-  // touch screens have no hover: keep the affordance visible
-  @media (hover: none) {
-    opacity: 0.4;
+    opacity: 0.8;
   }
 }
 

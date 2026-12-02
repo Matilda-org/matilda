@@ -1,6 +1,6 @@
 <%= render 'tasks/shared/inline-field', task: task, field: 'title', frame_class: 'd-block mb-2' %>
 <%= render 'tasks/shared/inline-field', task: task, field: 'deadline', frame_class: 'd-block mb-2' %>
-<%= render 'tasks/shared/card-content', task: task, editable: true %>
+<%= render 'tasks/shared/card-content', task: task %>
 
 <hr />
 <% if task.description.blank? %>

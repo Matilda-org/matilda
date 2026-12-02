@@ -3,8 +3,8 @@ import { Controller } from '@hotwired/stimulus'
 // Click-to-edit field of the task detail. The value is a button that swaps to its
 // input; the form saves into the field's turbo-frame, which the server re-renders
 // as text (or still open, with the error, when the value is invalid).
-// Text and date save on Enter or blur (date fires change on every typed digit),
-// selects save on change. Esc cancels and gives focus back to the button.
+// Both save on Enter or blur (date fires change on every typed digit).
+// Esc cancels and gives focus back to the button.
 export default class extends Controller {
   static targets = ['display', 'trigger', 'form', 'input']
   static values = { mode: String, editing: Boolean, focus: Boolean, original: String }
@@ -42,15 +42,11 @@ export default class extends Controller {
     }
   }
 
-  change () {
-    if (this.modeValue === 'select') this.save()
-  }
-
   blur () {
     if (this.submitting || this.formTarget.hidden) return
 
     if (this.changed()) {
-      if (this.modeValue !== 'select') this.save()
+      this.save()
     } else {
       this.close()
     }

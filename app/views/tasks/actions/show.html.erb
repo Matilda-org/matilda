@@ -50,7 +50,7 @@ tabs_id = SecureRandom.hex(3)
         id="task-tab-details-<%= tabs_id %>"
         role="tabpanel"
       >
-        <%= render 'tasks/shared/card-content', task: @task, editable: true %>
+        <%= render 'tasks/shared/card-content', task: @task %>
         <% unless @task.description.blank? %>
           <hr>
           <%= @task.content %>

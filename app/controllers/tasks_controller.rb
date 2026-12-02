@@ -3,7 +3,7 @@
 # TasksController.
 class TasksController < ApplicationController
   # Fields the task detail can edit inline (update_field_action)
-  INLINE_FIELDS = %w[title deadline user_id time_estimate].freeze
+  INLINE_FIELDS = %w[title deadline].freeze
 
   before_action :validate_session_user!
   before_action do
@@ -453,18 +453,11 @@ class TasksController < ApplicationController
     true
   end
 
-  # Values the model would silently cast to nil (bad date, unknown user/estimate) are rejected here
+  # A bad date would be silently cast to nil by the model (clearing the deadline): reject it here
   def inline_field_error(field, value)
     return if value.blank?
 
-    case field
-    when "deadline"
-      "Data non valida" unless iso_date?(value)
-    when "user_id"
-      "Utente non valido" unless User.exists?(id: value)
-    when "time_estimate"
-      "Stima non valida" unless Task::TIME_ESTIMATE_OPTIONS.any? { |_label, seconds| seconds.to_s == value }
-    end
+    "Data non valida" if field == "deadline" && !iso_date?(value)
   end
 
   def iso_date?(value)

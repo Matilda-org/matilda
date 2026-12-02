@@ -435,31 +435,6 @@ class TasksControllerTest < ActionController::TestCase
     assert_nil task.reload.deadline
   end
 
-  test "update_field_action assigns and unassigns the task" do
-    grant_policy("tasks_edit")
-    task = tasks(:one)
-
-    assert_difference -> { Notification.where(user_id: users(:two).id, typology: :task_assigned).count } do
-      update_field(task, "user_id", users(:two).id)
-    end
-    assert_response :success
-    assert_equal users(:two).id, task.reload.user_id
-
-    update_field(task, "user_id", "")
-    assert_response :success
-    assert_nil task.reload.user_id
-  end
-
-  test "update_field_action updates the time estimate" do
-    grant_policy("tasks_edit")
-    task = tasks(:one)
-
-    update_field(task, "time_estimate", 7200)
-
-    assert_response :success
-    assert_equal 7200, task.reload.time_estimate
-  end
-
   test "update_field_action keeps the input open with the error on invalid values" do
     grant_policy("tasks_edit")
     task = tasks(:one)
@@ -472,13 +447,12 @@ class TasksControllerTest < ActionController::TestCase
     assert_includes response.body, %(data-task-inline-edit-editing-value="true")
     assert_includes response.body, "Non può essere lasciato in bianco"
 
-    { "deadline" => "not-a-date", "user_id" => "999999", "time_estimate" => "42" }.each do |field, value|
-      update_field(task, field, value)
-      assert_response :unprocessable_entity
-      assert_includes response.body, "invalid-feedback"
-      assert_includes response.body, %(value="#{value}") if field == "deadline"
-    end
-    assert_equal tasks(:one).time_estimate, task.reload.time_estimate
+    task.update_columns(deadline: Date.new(2026, 8, 25))
+    update_field(task, "deadline", "not-a-date")
+    assert_response :unprocessable_entity
+    assert_includes response.body, "Data non valida"
+    assert_includes response.body, %(value="not-a-date")
+    assert_equal Date.new(2026, 8, 25), task.reload.deadline
   end
 
   test "update_field_action rejects fields outside the whitelist" do
@@ -488,6 +462,14 @@ class TasksControllerTest < ActionController::TestCase
     update_field(task, "completed", "1")
     assert_response :bad_request
     assert_not task.reload.completed
+
+    # assignee and estimate are edited from the task form only
+    { "user_id" => users(:two).id, "time_estimate" => 7200 }.each do |field, value|
+      update_field(task, field, value)
+      assert_response :bad_request
+    end
+    assert_nil task.reload.user_id
+    assert_equal 3600, task.time_estimate
 
     post :update_field_action, params: { id: task.id, field: "title", value: "X", frame: "<script>" }
     assert_response :bad_request
@@ -523,9 +505,11 @@ class TasksControllerTest < ActionController::TestCase
     Rails.cache.clear
     grant_policy("tasks_edit")
     get :actions, params: { type: "show", id: task.id }
-    %w[titolo scadenza assegnatario tempo\ stimato].each do |label|
+    %w[titolo scadenza].each do |label|
       assert_includes response.body, "aria-label=\"Modifica #{label}:"
     end
+    assert_not_includes response.body, "Modifica assegnatario"
+    assert_not_includes response.body, "Modifica tempo stimato"
 
     get :show, params: { id: task.id }
     assert_response :success
