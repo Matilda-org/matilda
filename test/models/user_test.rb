@@ -146,4 +146,14 @@ class UserTest < ActiveSupport::TestCase
     user.reset_otp!
     assert_not user.valid_session?(user.session_version)
   end
+
+  test "valid_session? skips the 2FA setup when 2FA is turned off" do
+    user = users(:one)
+    user.update!(otp_enabled_at: nil)
+    Rails.configuration.x.require_otp = false
+    assert user.valid_session?(user.session_version)
+    assert_not user.valid_session?(user.session_version + 1)
+  ensure
+    Rails.configuration.x.require_otp = true
+  end
 end

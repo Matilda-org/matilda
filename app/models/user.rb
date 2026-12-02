@@ -80,9 +80,10 @@ class User < ApplicationRecord
   end
 
   # A web session needs the cookie version still current (see #session_version)
-  # and a completed 2FA setup: sessions predating the setup are rejected.
+  # and a completed 2FA setup: sessions predating the setup are rejected
+  # (unless 2FA is turned off, see config.x.require_otp).
   def valid_session?(cookie_session_version)
-    otp_enabled? && session_version == cookie_session_version.to_i
+    (otp_enabled? || !Rails.configuration.x.require_otp) && session_version == cookie_session_version.to_i
   end
 
   # OTP

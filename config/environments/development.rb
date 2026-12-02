@@ -1,6 +1,9 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
+  # Log in with the password only. REQUIRE_OTP=1 brings the 2FA step back to test it.
+  config.x.require_otp = ENV["REQUIRE_OTP"] == "1"
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # In the development environment your application's code is reloaded any time

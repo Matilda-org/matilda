@@ -27,6 +27,18 @@ class AuthenticationControllerTest < ActionController::TestCase
     assert_equal 0, ActionMailer::Base.deliveries.size
   end
 
+  test "should login with the password only when 2FA is turned off" do
+    @user.reset_otp!
+    with_require_otp(false) do
+      post :login_action, params: { email: @user.email, password: "password123", redirect: "/projects" }
+    end
+
+    assert_redirected_to "http://test.host/projects"
+    assert_equal @user.id, cookies.encrypted[:user_id]
+    assert_nil cookies.encrypted[:otp_pending]
+    assert_equal 1, ActionMailer::Base.deliveries.size
+  end
+
   test "should login with a valid authenticator code" do
     secret = enable_otp
     post :login_action, params: { email: @user.email, password: "password123", redirect: "/projects" }
@@ -176,6 +188,14 @@ class AuthenticationControllerTest < ActionController::TestCase
   end
 
   private
+
+  def with_require_otp(value)
+    previous = Rails.configuration.x.require_otp
+    Rails.configuration.x.require_otp = value
+    yield
+  ensure
+    Rails.configuration.x.require_otp = previous
+  end
 
   def enable_otp
     secret = ROTP::Base32.random

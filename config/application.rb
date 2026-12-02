@@ -11,6 +11,9 @@ module Matilda
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 7.0
 
+    # TOTP 2FA is mandatory for web sessions; development turns it off (see development.rb)
+    config.x.require_otp = true
+
     # Set supported languages.
     config.i18n.available_locales = [ :it, :en ]
     config.i18n.default_locale = :it

@@ -22,6 +22,8 @@ class AuthenticationController < ApplicationController
       return redirect_to authentication_login_path(user_login_params.except(:password))
     end
 
+    return complete_login(@user, params[:redirect]) unless Rails.configuration.x.require_otp
+
     start_otp_challenge(@user, params[:redirect])
     redirect_to authentication_otp_path
   end
@@ -48,10 +50,7 @@ class AuthenticationController < ApplicationController
 
     redirect = cookies.encrypted[:otp_pending]["redirect"]
     cookies.delete(:otp_pending)
-    ApplicationMailer.login_success_mail(@user.email, request.remote_ip).deliver_now
-    sign_in(@user)
-    # url_from drops anything pointing to another host
-    redirect_to url_from(redirect) || root_path
+    complete_login(@user, redirect)
   end
 
   def recover_password; end
@@ -117,8 +116,8 @@ class AuthenticationController < ApplicationController
     end
 
     @user.update_policies(Users::Policy.policies.keys.reject { |key| key == "only_data_projects_as_member" })
-    # 2FA is mandatory for the first user too: the session starts after the setup
-    start_otp_challenge(@user)
+    # 2FA applies to the first user too: the session starts after the setup
+    Rails.configuration.x.require_otp ? start_otp_challenge(@user) : sign_in(@user)
 
     begin
       require "rake"
@@ -129,10 +128,17 @@ class AuthenticationController < ApplicationController
       Rails.logger.error e.backtrace.join("\n")
     end
 
-    redirect_to authentication_otp_path
+    redirect_to Rails.configuration.x.require_otp ? authentication_otp_path : root_path
   end
 
   private
+
+  def complete_login(user, redirect)
+    ApplicationMailer.login_success_mail(user.email, request.remote_ip).deliver_now
+    sign_in(user)
+    # url_from drops anything pointing to another host
+    redirect_to url_from(redirect) || root_path
+  end
 
   # Password verified, code still missing: a short-lived cookie remembers who
   # is logging in. The session version kills it if a reset happens meanwhile.
