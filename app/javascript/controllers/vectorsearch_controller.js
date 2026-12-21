@@ -67,7 +67,13 @@ export default class extends Controller {
 
   close (e) {
     if (!this.isOpen) return
-    e?.preventDefault()
+    // Never preventDefault on links (e.g. MCP modal trigger or links in answers),
+    // otherwise Turbo cancels the frame load / page navigation.
+    if (e && !e.target?.closest?.('a[href]')) e.preventDefault()
+
+    if (this.contentTarget.contains(document.activeElement)) {
+      document.activeElement.blur()
+    }
 
     this.element.classList.remove('is-open')
     this.contentTarget.classList.remove('is-open')

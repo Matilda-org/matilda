@@ -66,26 +66,24 @@
 
   .card {
     width: 640px;
+    max-width: calc(100vw - 30px);
     border-radius: 0.75rem;
-    transition: width 0.2s ease;
   }
 
   .card-body {
-    height: calc(100svh - 210px);
-    max-height: 640px;
+    height: 600px;
+    max-height: calc(100svh - 210px);
     padding: 0;
-    transition: height 0.2s ease, max-height 0.2s ease;
   }
 
   &.is-expanded {
     .card {
-      width: calc(100vw - 30px);
-      max-width: 940px;
+      width: 940px;
     }
 
     .card-body {
       height: calc(100svh - 165px);
-      max-height: none;
+      max-height: calc(100svh - 165px);
     }
   }
 
