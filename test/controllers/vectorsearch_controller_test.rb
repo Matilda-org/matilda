@@ -45,6 +45,31 @@ class VectorsearchControllerTest < ActionController::TestCase
     assert_includes @response.body, "Task «From chat» creato"
   end
 
+  test "reject_action dismisses a pending proposal without executing it" do
+    @user.users_policies.create!(policy: "tasks_create")
+    tool = VectorsearchTools::ActionsTool.new(@user)
+    tool.tasks_create({ user_id: @user.id, title: "Skip me" })
+    Vectorsearch.new(@user.id).send(:save_message_in_memory, "assistant", "Ti propongo il task.", tool.proposals)
+
+    assert_no_difference "Task.count" do
+      post :reject_action, params: { action_id: tool.proposals.last[:id] }
+    end
+    assert_response :success
+    assert_not_includes @response.body, "Conferma:"
+    assert_includes @response.body, "Azione annullata"
+  end
+
+  test "empty chat tailors quick suggestions to user policies" do
+    get :chat
+    assert_not_includes @response.body, "comunicazioni CRM"
+    assert_not_includes @response.body, "Crea un task per me"
+
+    @user.update_policies([ "crm", "tasks_create" ])
+    get :chat
+    assert_includes @response.body, "comunicazioni CRM"
+    assert_includes @response.body, "Crea un task per me"
+  end
+
   test "chat renders answers as sanitized markdown with links" do
     Vectorsearch.new(@user.id).send(:save_message_in_memory, "assistant", "Vedi **[Progetto](/projects/show/1)** <script>alert(1)</script>")
 

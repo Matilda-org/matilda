@@ -29,6 +29,14 @@ tools_by_category = {
   ],
   "Integrazioni" => [
     {
+      icon: "bi-plug-fill",
+      title: "Server MCP",
+      description: "Collega assistenti AI esterni (Claude, Cursor, VS Code) a Matilda via protocollo MCP con la tua API key personale.",
+      cta: "Configura MCP",
+      href: users_actions_id_path(type: "mcp", id: @session_user_id),
+      turbo_frame: "action"
+    },
+    {
       icon: "bi-braces",
       title: "Documentazione API",
       description: "Consulta la documentazione Swagger delle API. L'autenticazione usa la API key personale, rigenerabile dal tuo profilo.",

@@ -20,10 +20,33 @@ module VectorsearchTools::Definition
       @functions ||= {}
     end
 
-    def define_function(name, description:, &properties)
+    def default_annotations(**annotations)
+      return @default_annotations || {} if annotations.empty?
+
+      @default_annotations = annotations
+    end
+
+    def define_function(name, description:, direct_description: nil, annotations: {}, &properties)
       schema = { type: "object", properties: {}, required: [] }
       PropertiesBuilder.new(schema).instance_eval(&properties) if properties
-      functions[name] = { description: description, schema: schema }
+      functions[name] = {
+        description: description,
+        direct_description: direct_description,
+        schema: schema,
+        annotations: default_annotations.merge(annotations)
+      }
+    end
+  end
+
+  def mcp_tools(direct_descriptions: false)
+    self.class.functions.map do |name, function|
+      description = (direct_descriptions && function[:direct_description]) || function[:description]
+      {
+        "name" => name.to_s,
+        "description" => description,
+        "inputSchema" => JSON.parse(JSON.generate(function[:schema])),
+        "annotations" => function[:annotations].transform_keys(&:to_s)
+      }
     end
   end
 

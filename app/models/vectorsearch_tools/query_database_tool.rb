@@ -2,6 +2,8 @@ class VectorsearchTools::QueryDatabaseTool
   include VectorsearchTools::Definition
   include VectorsearchTools::Access
 
+  default_annotations readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false
+
   # Max rows per tool result: results are re-sent to the model on every step of
   # the assistant loop, so an unfiltered query would burn tokens and context.
   RESULTS_LIMIT = 30

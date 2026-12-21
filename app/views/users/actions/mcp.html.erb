@@ -1,0 +1,17 @@
+<%= render 'shared/action-container', title: 'Connessione MCP' do %>
+  <p class="text-muted small mb-3">
+    Collega client AI esterni (Claude, Cursor, VS Code, script MCP) direttamente ai progetti, task e CRM di Matilda.
+  </p>
+
+  <%= render 'users/shared/mcp-config', user: @user %>
+
+  <% if @user.id == @session_user.id || @session_user.policy?('users_edit_password') %>
+    <hr class="my-3">
+    <div class="d-flex justify-content-between align-items-center">
+      <span class="small text-muted">Non hai la tua API Key?</span>
+      <a href="<%= users_actions_id_path(type: 'regenerate-api-key', id: @user.id) %>" data-turbo-frame="action" class="btn btn-sm btn-outline-warning">
+        <i class="bi bi-key me-1" aria-hidden="true"></i>Rigenera API Key
+      </a>
+    </div>
+  <% end %>
+<% end %>

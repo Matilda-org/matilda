@@ -2,16 +2,20 @@
 
 vectorsearch ||= nil
 user_id = vectorsearch&.user_id || @session_user_id
+chat_user = vectorsearch&.user || @session_user
+
 suggestions = [
-  'Quali task ho in scadenza questa settimana?',
-  'Riassumimi lo stato dei progetti attivi',
-  'Quali comunicazioni CRM sono da sollecitare?'
+  { icon: 'bi-calendar-event', text: 'Quali task ho in scadenza questa settimana?' },
+  { icon: 'bi-kanban', text: 'Riassumimi lo stato dei progetti attivi' },
+  { icon: 'bi-clock-history', text: 'Quante ore ho tracciato questa settimana?' }
 ]
+suggestions << { icon: 'bi-megaphone', text: 'Quali comunicazioni CRM sono da sollecitare?' } if chat_user&.policy?('crm')
+suggestions << { icon: 'bi-plus-circle', text: 'Crea un task per me con scadenza domani' } if chat_user&.policy?('tasks_create')
 
 %>
 
 <%= turbo_frame_tag "vectorsearch_#{user_id}_chat" do %>
-  <div class="vectorsearch__chat" data-vectorsearch-target="chat" aria-live="polite">
+  <div class="vectorsearch__chat" data-vectorsearch-target="chat" data-action="scroll->vectorsearch#onScroll" aria-live="polite">
     <% if vectorsearch.messages.length.positive? %>
       <% vectorsearch.messages.each do |message| %>
         <div class="vectorsearch__chat-row vectorsearch__chat-row--<%= message[:role] %>">
@@ -24,10 +28,20 @@ suggestions = [
             <% end %>
 
             <%# proposals of the assistant: nothing is written until the user confirms %>
-            <% Array(message[:actions]).select { |action| vectorsearch.pending_action?(action[:id]) }.each do |action| %>
-              <%= button_to vectorsearch_confirm_action_path, params: { action_id: action[:id] }, class: "btn btn-sm btn-primary mt-2 text-start", form_class: "d-block", data: { turbo_submits_with: "Esecuzione in corso…" } do %>
-                <i class="bi bi-check2"></i> Conferma: <%= action[:label] %>
-              <% end %>
+            <% pending_actions = Array(message[:actions]).select { |action| vectorsearch.pending_action?(action[:id]) } %>
+            <% if pending_actions.any? %>
+              <div class="vectorsearch__proposals">
+                <% pending_actions.each do |action| %>
+                  <div class="vectorsearch__proposal">
+                    <%= button_to vectorsearch_confirm_action_path, params: { action_id: action[:id] }, class: "btn btn-sm btn-primary text-start flex-grow-1", form_class: "flex-grow-1 d-flex", data: { turbo_submits_with: "Esecuzione in corso…" } do %>
+                      <i class="bi bi-check2 me-1" aria-hidden="true"></i>Conferma: <%= action[:label] %>
+                    <% end %>
+                    <%= button_to vectorsearch_reject_action_path, params: { action_id: action[:id] }, class: "btn btn-sm btn-outline-secondary", form_class: "d-flex", aria: { label: "Annulla proposta: #{action[:label]}" }, title: "Annulla proposta", data: { turbo_submits_with: "…" } do %>
+                      <i class="bi bi-x-lg" aria-hidden="true"></i><span class="ms-1">Annulla</span>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
             <% end %>
           </div>
 
@@ -37,7 +51,7 @@ suggestions = [
             <% end %>
             <% if message[:role] == 'assistant' %>
               <button type="button" class="vectorsearch__chat-copy" data-action="vectorsearch#copy" aria-label="Copia risposta">
-                <i class="bi bi-clipboard"></i>
+                <i class="bi bi-clipboard" aria-hidden="true"></i>
               </button>
             <% end %>
           </div>
@@ -49,11 +63,16 @@ suggestions = [
       <% end %>
     <% else %>
       <div class="vectorsearch__chat-empty">
-        <i class="bi bi-robot"></i>
-        <span>Chiedimi qualcosa su progetti, task e CRM. Le modifiche ai dati te le propongo e le esegui tu con un clic.</span>
+        <span class="vectorsearch__chat-empty-icon" aria-hidden="true">
+          <i class="bi bi-robot"></i>
+        </span>
+        <p class="fw-semibold text-dark mb-1">Come posso aiutarti oggi?</p>
+        <p class="small text-muted mb-0">Interrogo progetti, task, ore e CRM tramite il server MCP di Matilda. Le modifiche vengono sempre proposte prima dell'esecuzione.</p>
         <div class="vectorsearch__chat-suggestions">
           <% suggestions.each do |suggestion| %>
-            <button type="button" class="btn btn-sm btn-outline-primary" data-action="vectorsearch#suggest" data-vectorsearch-text-param="<%= suggestion %>"><%= suggestion %></button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-action="vectorsearch#suggest" data-vectorsearch-text-param="<%= suggestion[:text] %>">
+              <i class="bi <%= suggestion[:icon] %> me-1" aria-hidden="true"></i><%= suggestion[:text] %>
+            </button>
           <% end %>
         </div>
       </div>

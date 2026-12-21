@@ -1,13 +1,12 @@
 <%= turbo_frame_tag 'form_vectorsearch' do %>
 
   <div class="alert alert-secondary" role="alert">
-    L'assistente virtuale fornisce, tramite chat, le seguenti informazioni:
-    <ul>
-      <li>Informazione generiche sui progetti registrati.</li>
-      <li>Informazioni generiche sui task registrati.</li>
-      <li>Creazione automatica dei task su richiesta.</li>
+    L'assistente virtuale utilizza il server MCP interno di Matilda (disponibile anche dall'esterno su <code><%= mcp_path %></code> con API Key personale) e offre:
+    <ul class="mb-2 mt-1">
+      <li>Consultazione e gestione di progetti, note, board, task e ore lavorate.</li>
+      <li>Consultazione e gestione CRM (contatti, campagne, comunicazioni e follow-up).</li>
+      <li>Proposte di modifica con conferma esplicita dell'utente in chat, più compilazione assistita nei moduli.</li>
     </ul>
-    Inoltre, l'assistente virtuale fornisce una serie di micro-funzionalità per facilitare le operazioni nella piattaforma.
   </div>
 
   <%= form_tag settings_edit_vectorsearch_action_path, class: 'd-flex flex-column', data: { turbo_frame: '_self', controller: 'form-loading' } do %>

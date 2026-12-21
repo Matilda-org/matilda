@@ -47,14 +47,24 @@
         </li>
       <% end %>
 
-      <%# API key regeneration: always available on your own profile, policy-gated on others %>
+      <%# MCP setup & API key regeneration: always available on your own profile, policy-gated on others %>
       <% if @user.id == @session_user.id %>
+        <li>
+          <a class="dropdown-item" href="<%= users_actions_id_path(type: 'mcp', id: @user.id) %>" data-turbo-frame="action">
+            Connessione MCP
+          </a>
+        </li>
         <li>
           <a class="dropdown-item" href="<%= users_actions_path(type: 'regenerate-api-key', id: @user.id) %>" data-turbo-frame="action">
             Rigenera API Key
           </a>
         </li>
       <% else %>
+        <li <%= policy_guard('users_edit_password') %>>
+          <a class="dropdown-item" href="<%= users_actions_id_path(type: 'mcp', id: @user.id) %>" data-turbo-frame="action">
+            Connessione MCP
+          </a>
+        </li>
         <li <%= policy_guard('users_edit_password') %>>
           <a class="dropdown-item" href="<%= users_actions_path(type: 'regenerate-api-key', id: @user.id) %>" data-turbo-frame="action">
             Rigenera API Key

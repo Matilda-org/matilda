@@ -1,0 +1,73 @@
+<%
+  # api_key is passed only right after regeneration; never read from user record otherwise.
+  api_key ||= nil
+  placeholder_key = api_key || '<LA_TUA_API_KEY>'
+  endpoint = mcp_url
+  mcp_json = JSON.pretty_generate({
+    mcpServers: {
+      matilda: {
+        type: 'http',
+        url: endpoint,
+        headers: {
+          Authorization: "Bearer #{placeholder_key}"
+        }
+      }
+    }
+  })
+  claude_cli = %(claude mcp add --transport http matilda "#{endpoint}" --header "Authorization: Bearer #{placeholder_key}")
+%>
+
+<div class="text-start">
+  <% if api_key.present? %>
+    <div class="mb-3">
+      <label class="form-label fw-semibold small text-uppercase text-muted mb-1" for="generated-api-key">Nuova API Key personale</label>
+      <div class="input-group" data-controller="clipboard" data-clipboard-success-content="<i class='bi bi-check2 me-1'></i>Copiata">
+        <input id="generated-api-key" type="text" class="form-control font-monospace" value="<%= api_key %>" data-clipboard-target="source" readonly>
+        <button type="button" class="btn btn-primary" data-action="clipboard#copy" data-clipboard-target="button">
+          <i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copia
+        </button>
+      </div>
+      <div class="form-text text-warning-emphasis">
+        <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Salvala ora: per sicurezza non verrà mostrata di nuovo.
+      </div>
+    </div>
+  <% else %>
+    <div class="alert alert-light border small mb-3">
+      <i class="bi bi-key me-1" aria-hidden="true"></i>
+      Usa la tua <strong>API Key personale</strong> (sostituisci <code>&lt;LA_TUA_API_KEY&gt;</code>). Ogni richiesta applica automaticamente i tuoi permessi utente. Se non hai salvato la chiave, rigenerala qui sotto.
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <label class="form-label fw-semibold small text-uppercase text-muted mb-1" for="mcp-endpoint-url">Endpoint MCP (Streamable HTTP)</label>
+    <div class="input-group input-group-sm" data-controller="clipboard" data-clipboard-success-content="<i class='bi bi-check2 me-1'></i>Copiato">
+      <input id="mcp-endpoint-url" type="text" class="form-control font-monospace" value="<%= endpoint %>" data-clipboard-target="source" readonly>
+      <button type="button" class="btn btn-outline-primary" data-action="clipboard#copy" data-clipboard-target="button">
+        <i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copia URL
+      </button>
+    </div>
+    <div class="form-text">Accetta header <code>Authorization: Bearer &lt;API_KEY&gt;</code> oppure <code>X-API-Key: &lt;API_KEY&gt;</code>.</div>
+  </div>
+
+  <div class="mb-3" data-controller="clipboard" data-clipboard-success-content="<i class='bi bi-check2 me-1'></i>Copiato">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <span class="form-label fw-semibold small text-uppercase text-muted mb-0">Configurazione JSON (Claude Desktop, Cursor, VS Code)</span>
+      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" data-action="clipboard#copy" data-clipboard-target="button">
+        <i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copia JSON
+      </button>
+    </div>
+    <textarea class="d-none" data-clipboard-target="source" readonly><%= mcp_json %></textarea>
+    <pre class="bg-light border rounded p-2 small font-monospace mb-0 overflow-auto"><code><%= mcp_json %></code></pre>
+  </div>
+
+  <div class="mb-1" data-controller="clipboard" data-clipboard-success-content="<i class='bi bi-check2 me-1'></i>Copiato">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <span class="form-label fw-semibold small text-uppercase text-muted mb-0">Claude Code CLI</span>
+      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-action="clipboard#copy" data-clipboard-target="button">
+        <i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copia comando
+      </button>
+    </div>
+    <textarea class="d-none" data-clipboard-target="source" readonly><%= claude_cli %></textarea>
+    <pre class="bg-light border rounded p-2 small font-monospace mb-0 overflow-auto"><code><%= claude_cli %></code></pre>
+  </div>
+</div>

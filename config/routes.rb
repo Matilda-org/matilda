@@ -202,11 +202,17 @@ Rails.application.routes.draw do
   post "vectorsearch/send-message", to: "vectorsearch#send_message", as: "vectorsearch_send_message"
   post "vectorsearch/clear-messages", to: "vectorsearch#clear_messages", as: "vectorsearch_clear_messages"
   post "vectorsearch/confirm-action", to: "vectorsearch#confirm_action", as: "vectorsearch_confirm_action"
+  post "vectorsearch/reject-action", to: "vectorsearch#reject_action", as: "vectorsearch_reject_action"
   post "vectorsearch/text-to-checklist", to: "vectorsearch#text_to_checklist", as: "vectorsearch_text_to_checklist"
   post "vectorsearch/url-to-data", to: "vectorsearch#url_to_data", as: "vectorsearch_url_to_data"
   post "vectorsearch/communication-draft", to: "vectorsearch#communication_draft", as: "vectorsearch_communication_draft"
   post "vectorsearch/text-to-task", to: "vectorsearch#text_to_task", as: "vectorsearch_text_to_task"
   post "vectorsearch/text-to-contact", to: "vectorsearch#text_to_contact", as: "vectorsearch_text_to_contact"
+
+  # MCP Server (Streamable HTTP)
+  post "mcp", to: "mcp#create", as: "mcp"
+  get "mcp", to: "mcp#show"
+  delete "mcp", to: "mcp#destroy"
 
   # APIs
   ##

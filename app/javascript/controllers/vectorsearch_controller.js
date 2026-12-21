@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
 const TEXTAREA_MAX_HEIGHT = 160
+const SCROLL_THRESHOLD = 96
 
 // Assistant chat panel. The answer is computed inside the send request (it can
 // take a while), and the chat frame is refreshed by Action Cable broadcasts.
@@ -8,8 +9,11 @@ const TEXTAREA_MAX_HEIGHT = 160
 // locks the composer to avoid double sends and offers a retry on failure.
 export default class extends Controller {
   static targets = [
+    'opener',
     'content',
     'background',
+    'expandButton',
+    'scrollButton',
     'chat',
     'form',
     'submit',
@@ -26,12 +30,13 @@ export default class extends Controller {
     this.scrollToBottom()
   }
 
-  // Links in answers: app paths navigate the page, anything else opens a new tab
+  // Links in answers: app paths navigate the page and close the drawer; external URLs open a new tab
   textTargetConnected (element) {
     element.querySelectorAll('a[href]').forEach((link) => {
       const url = new URL(link.getAttribute('href'), window.location.origin)
       if (url.origin === window.location.origin) {
         link.dataset.turboFrame = '_top'
+        link.dataset.action = 'click->vectorsearch#close'
       } else {
         link.target = '_blank'
         link.rel = 'noopener noreferrer'
@@ -44,11 +49,18 @@ export default class extends Controller {
     if (this.isOpen) this.textareaTarget.focus()
   }
 
+  toggle (e) {
+    this.isOpen ? this.close(e) : this.open(e)
+  }
+
   open (e) {
     e?.preventDefault()
 
+    this.element.classList.add('is-open')
     this.contentTarget.classList.add('is-open')
+    this.contentTarget.setAttribute('aria-hidden', 'false')
     this.backgroundTarget.classList.add('is-open')
+    if (this.hasOpenerTarget) this.openerTarget.setAttribute('aria-expanded', 'true')
     this.scrollToBottom()
     if (this.hasTextareaTarget) this.textareaTarget.focus()
   }
@@ -57,8 +69,31 @@ export default class extends Controller {
     if (!this.isOpen) return
     e?.preventDefault()
 
+    this.element.classList.remove('is-open')
     this.contentTarget.classList.remove('is-open')
+    this.contentTarget.setAttribute('aria-hidden', 'true')
     this.backgroundTarget.classList.remove('is-open')
+    if (this.hasOpenerTarget) this.openerTarget.setAttribute('aria-expanded', 'false')
+  }
+
+  toggleExpand () {
+    const expanded = this.contentTarget.classList.toggle('is-expanded')
+    if (this.hasExpandButtonTarget) {
+      this.expandButtonTarget.setAttribute('aria-pressed', String(expanded))
+      const label = expanded ? 'Riduci pannello' : 'Espandi pannello'
+      this.expandButtonTarget.setAttribute('aria-label', label)
+      this.expandButtonTarget.setAttribute('title', label)
+      const icon = this.expandButtonTarget.querySelector('i')
+      if (icon) icon.className = expanded ? 'bi bi-arrows-angle-contract' : 'bi bi-arrows-angle-expand'
+    }
+    this.onScroll()
+  }
+
+  onScroll () {
+    if (!this.hasChatTarget || !this.hasScrollButtonTarget) return
+
+    const distance = this.chatTarget.scrollHeight - this.chatTarget.scrollTop - this.chatTarget.clientHeight
+    this.scrollButtonTarget.hidden = distance < SCROLL_THRESHOLD
   }
 
   keydown (e) {
@@ -183,7 +218,7 @@ export default class extends Controller {
     const bubble = row.querySelector('.vectorsearch__chat-message')
     bubble.classList.add('vectorsearch__chat-typing')
     bubble.setAttribute('role', 'status')
-    bubble.innerHTML = '<span class="vectorsearch__chat-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="visually-hidden">L\'assistente sta scrivendo…</span>'
+    bubble.innerHTML = '<span class="vectorsearch__chat-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="vectorsearch__chat-typing-label">Consulto Matilda…</span>'
     this.chatTarget.appendChild(row)
     this.scrollToBottom()
   }
@@ -223,6 +258,7 @@ export default class extends Controller {
 
     requestAnimationFrame(() => {
       this.chatTarget.scrollTop = this.chatTarget.scrollHeight
+      this.onScroll()
     })
   }
 

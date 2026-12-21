@@ -1,29 +1,42 @@
 <% if @session_user %>
 
   <div class="vectorsearch" data-controller="vectorsearch" data-action="turbo:submit-start->vectorsearch#submitStart turbo:submit-end->vectorsearch#submitEnd turbo:before-fetch-response->vectorsearch#beforeFetchResponse keydown.esc@window->vectorsearch#close">
-    <button class="vectorsearch__opener shadow" data-action="click->vectorsearch#open" aria-label="Apri assistente virtuale">
-      <i class="bi bi-robot"></i>
+    <button type="button" class="vectorsearch__opener shadow" data-vectorsearch-target="opener" data-action="click->vectorsearch#toggle" aria-label="Apri assistente virtuale" aria-expanded="false">
+      <i class="bi bi-robot" aria-hidden="true"></i>
     </button>
 
-    <div class="vectorsearch__content" data-vectorsearch-target="content">
-      <div class="card shadow bg-primary">
-        <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between">
-          <h2 class="fs-5 mb-0">Assistente virtuale</h2>
-          <div>
-            <%= link_to vectorsearch_clear_messages_path, data: { turbo_method: :post, turbo_confirm: 'Cancellare tutta la conversazione?', turbo_frame: "vectorsearch_#{@session_user_id}_chat" }, class: 'btn btn-outline-light rounded btn-sm', aria: { label: 'Cancella conversazione' } do %>
-              <i class="bi bi-trash"></i>
+    <div class="vectorsearch__content" data-vectorsearch-target="content" role="dialog" aria-label="Assistente virtuale" aria-hidden="true">
+      <div class="card shadow border-0 overflow-hidden">
+        <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between py-2 px-3">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-robot fs-5" aria-hidden="true"></i>
+            <h2 class="fs-6 fw-semibold mb-0">Assistente Matilda</h2>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <a href="<%= users_actions_id_path(type: 'mcp', id: @session_user_id) %>" data-turbo-frame="action" data-action="click->vectorsearch#close" class="btn btn-outline-light rounded btn-sm" aria-label="Collega client MCP esterno" title="Collega client MCP esterno">
+              <i class="bi bi-plug" aria-hidden="true"></i>
+            </a>
+            <button type="button" class="btn btn-outline-light rounded btn-sm d-none d-md-inline-flex" data-vectorsearch-target="expandButton" data-action="click->vectorsearch#toggleExpand" aria-label="Espandi pannello" aria-pressed="false" title="Espandi pannello">
+              <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+            </button>
+            <%= link_to vectorsearch_clear_messages_path, data: { turbo_method: :post, turbo_confirm: 'Cancellare tutta la conversazione?', turbo_frame: "vectorsearch_#{@session_user_id}_chat" }, class: 'btn btn-outline-light rounded btn-sm', aria: { label: 'Cancella conversazione' }, title: 'Cancella conversazione' do %>
+              <i class="bi bi-trash" aria-hidden="true"></i>
             <% end %>
-            <button class="btn btn-outline-light rounded btn-sm" data-action="click->vectorsearch#close" aria-label="Chiudi assistente virtuale">
-              <i class="bi bi-x-lg"></i>
+            <button type="button" class="btn btn-outline-light rounded btn-sm" data-action="click->vectorsearch#close" aria-label="Chiudi assistente virtuale" title="Chiudi (Esc)">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
           </div>
         </div>
-        <div class="card-body bg-white">
+        <div class="card-body bg-white position-relative">
           <%= turbo_frame_tag "vectorsearch_#{@session_user_id}_chat", src: vectorsearch_chat_path do %>
             <div class="vectorsearch__chat-placeholder" role="status"><span class="spinner-border spinner-border-sm text-primary"></span> Caricamento conversazione…</div>
           <% end %>
+
+          <button type="button" class="btn btn-sm btn-light border shadow-sm vectorsearch__scroll-bottom" data-vectorsearch-target="scrollButton" data-action="click->vectorsearch#scrollToBottom" aria-label="Scorri ai messaggi recenti" hidden>
+            <i class="bi bi-arrow-down" aria-hidden="true"></i>
+          </button>
         </div>
-        <div class="card-footer bg-light">
+        <div class="card-footer bg-light border-top">
           <%= render 'layouts/application/vectorsearch__form' %>
         </div>
       </div>

@@ -16,6 +16,7 @@ class UsersControllerTest < ActionController::TestCase
     matilda_controller_action("create", "Nuovo utente")
     matilda_controller_action("edit", "Modifica profilo", user.id)
     matilda_controller_action("edit-policies", "Modifica permessi", user.id)
+    matilda_controller_action("mcp", "Connessione MCP", user.id)
     matilda_controller_action("destroy", "Elimina utente", user.id)
 
     matilda_controller_action_invalid
@@ -94,6 +95,23 @@ class UsersControllerTest < ActionController::TestCase
     assert_not user.otp_enabled?
     assert_nil user.otp_secret
     assert_equal old_version + 1, user.session_version
+  end
+
+  test "mcp modal shows endpoint and config without leaking existing api key, while regenerate shows new key once" do
+    existing_key = @user.api_key
+
+    get :actions, params: { type: "mcp", id: @user.id }
+    assert_response :success
+    assert_includes @response.body, "/mcp"
+    assert_includes @response.body, "mcpServers"
+    assert_not_includes @response.body, existing_key
+
+    post :regenerate_api_key_action, params: { id: @user.id, confirm: "RIGENERA" }
+    assert_response :success
+    @user.reload
+    assert_not_equal existing_key, @user.api_key
+    assert_includes @response.body, @user.api_key
+    assert_includes @response.body, "mcpServers"
   end
 
   test "dashboard groups assigned tasks by deadline and hides empty groups" do

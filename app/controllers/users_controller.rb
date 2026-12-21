@@ -51,6 +51,7 @@ class UsersController < ApplicationController
     return render "users/actions/edit_policies" if @type == "edit-policies"
     return render "users/actions/regenerate_password" if @type == "regenerate-password"
     return render "users/actions/regenerate_api_key" if @type == "regenerate-api-key"
+    return render "users/actions/mcp" if @type == "mcp"
     return render "users/actions/reset_otp" if @type == "reset-otp"
     return render "users/actions/destroy" if @type == "destroy"
 
@@ -181,7 +182,9 @@ class UsersController < ApplicationController
       turbo_frame: "_top",
       feedback_args: {
         title: "API Key rigenerata",
-        subtitle: "La nuova API Key di #{ERB::Util.h(@user.complete_name)} è <b>#{ERB::Util.h(@user.api_key)}</b>. Salvala ora: non sarà più visibile.".html_safe,
+        subtitle: "La nuova API Key di #{ERB::Util.h(@user.complete_name)} è pronta per API REST e server MCP.",
+        render_content: "users/shared/mcp-config",
+        render_content_args: { user: @user, api_key: @user.api_key },
         type: "success"
       }
     }

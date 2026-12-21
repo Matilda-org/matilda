@@ -31,6 +31,11 @@ class Vectorsearch
     "Vectorsearch/#{user_id}/action_#{action_id}"
   end
 
+  # Builds the MCP client bound to the user for the portal chat assistant.
+  def self.mcp_client(user)
+    Mcp::Client.new(user: user, propose_writes: true)
+  end
+
   def initialize(user_id)
     @user_id = user_id
   end
@@ -71,15 +76,12 @@ class Vectorsearch
 
     # get response message from bot response
     response_content = nil
-    actions_tool = VectorsearchTools::ActionsTool.new(user)
+    mcp_client = Vectorsearch.mcp_client(self.user)
     begin
       chat = Vectorsearch.chat(temperature: 0.7)
         .with_instructions(prompt_template.gsub("{{user_complete_name}}", self.user.complete_name).gsub("{{user_id}}", self.user.id.to_s).gsub("{{date}}", Date.today.strftime("%d/%m/%Y")))
-        .with_tools(
-          *VectorsearchTools::BrowserWebTool.new.ruby_llm_tools,
-          *VectorsearchTools::QueryDatabaseTool.new(self.user).ruby_llm_tools,
-          *actions_tool.ruby_llm_tools
-        )
+        .with_mcp(mcp_client)
+        .with_tools(*VectorsearchTools::BrowserWebTool.new.ruby_llm_tools)
 
       # history without the new message, which ask sends
       *history, last = messages
@@ -91,10 +93,12 @@ class Vectorsearch
       Rails.logger.error("Error in Vectorsearch#send_message: #{e.message}")
       Rails.logger.error(e.backtrace.join("\n"))
       response_content = "Mi dispiace, non sono riuscito a trovare una risposta a causa di un errore interno."
+    ensure
+      mcp_client.close
     end
 
     # save assistant message in memory, with the proposals to confirm
-    save_message_in_memory("assistant", response_content, actions_tool.proposals)
+    save_message_in_memory("assistant", response_content, mcp_client.proposals)
     send_ui_update
 
     true
@@ -114,6 +118,18 @@ class Vectorsearch
     result = VectorsearchTools::ActionsTool.new(user).execute(action[:type], action[:data])
     # in the history so the assistant knows the outcome in the next messages
     save_message_in_memory("assistant", result)
+    send_ui_update
+
+    true
+  end
+
+  # Dismisses a pending action proposal without running it.
+  def reject_action(action_id)
+    key = Vectorsearch.action_cache_key(@user_id, action_id)
+    action = Rails.cache.read(key)
+    return false unless action && Rails.cache.delete(key)
+
+    save_message_in_memory("assistant", "Azione annullata: #{action[:label]}.")
     send_ui_update
 
     true

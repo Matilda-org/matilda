@@ -34,6 +34,14 @@ class VectorsearchController < ApplicationController
     render partial: "layouts/application/vectorsearch__chat", locals: { vectorsearch: @vectorsearch }
   end
 
+  # Dismisses a proposed action without running it.
+  def reject_action
+    @vectorsearch = Vectorsearch.new(@session_user_id)
+    @vectorsearch.reject_action(params[:action_id])
+
+    render partial: "layouts/application/vectorsearch__chat", locals: { vectorsearch: @vectorsearch }
+  end
+
   def text_to_checklist
     answer = Vectorsearch.ask(
       instructions: "Extract a checklist from the user message. Each item should be a separate line. Do not add any other text or formatting. Do not add - or other characters before the items. User the same language as the user message.",

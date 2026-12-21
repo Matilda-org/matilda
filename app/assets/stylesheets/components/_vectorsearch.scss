@@ -1,5 +1,9 @@
 .vectorsearch {
-
+  &.is-open .vectorsearch__opener {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.85);
+  }
 }
 
 .vectorsearch__background {
@@ -9,8 +13,8 @@
   z-index: 9997;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.75);
-  transition: all 0.3s ease-in-out;
+  background-color: rgba(15, 23, 42, 0.28);
+  transition: opacity 0.22s ease, visibility 0.22s ease;
   opacity: 0;
   visibility: hidden;
 
@@ -35,10 +39,10 @@
   justify-content: center;
   padding: 0;
   border: none;
-  transition: transform 0.3s ease-in-out;
+  transition: transform 0.22s ease, opacity 0.22s ease;
 
   &:hover {
-    transform: scale(1.1);
+    transform: scale(1.08);
   }
 }
 
@@ -47,33 +51,57 @@
   bottom: 15px;
   right: 15px;
   z-index: 9999;
-  transition: all 0.3s ease-in-out;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
   opacity: 0;
-  transform: translateY(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px);
 
   &.is-open {
     opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
     transform: translateY(0);
   }
 
   .card {
-    width: 660px;
+    width: 640px;
+    border-radius: 0.75rem;
+    transition: width 0.2s ease;
   }
 
   .card-body {
-    height: calc(100svh - 230px);
+    height: calc(100svh - 210px);
+    max-height: 640px;
     padding: 0;
+    transition: height 0.2s ease, max-height 0.2s ease;
   }
 
-  @media screen and (max-width: $breakpoint-md-max) {
-    width: calc(100% - 30px);
-
+  &.is-expanded {
     .card {
-      width: 100%;
+      width: calc(100vw - 30px);
+      max-width: 940px;
     }
 
     .card-body {
-      height: calc(100svh - 158px);
+      height: calc(100svh - 165px);
+      max-height: none;
+    }
+  }
+
+  @media screen and (max-width: $breakpoint-md-max) {
+    width: calc(100% - 20px);
+    right: 10px;
+    bottom: 10px;
+
+    .card,
+    &.is-expanded .card {
+      width: 100%;
+    }
+
+    .card-body,
+    &.is-expanded .card-body {
+      height: calc(100svh - 150px);
     }
   }
 }
@@ -82,7 +110,22 @@
   overflow-y: auto;
   max-height: 100%;
   height: 100%;
-  padding: 15px;
+  padding: 16px;
+  scroll-behavior: smooth;
+}
+
+.vectorsearch__scroll-bottom {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .vectorsearch__chat-placeholder {
@@ -113,7 +156,8 @@
   border-radius: 14px;
   padding: 10px 14px;
   font-size: 14px;
-  max-width: 80%;
+  line-height: 1.45;
+  max-width: 85%;
   overflow-wrap: anywhere;
 
   &--user {
@@ -129,6 +173,7 @@
   &--assistant {
     background-color: var(--bs-light);
     color: var(--bs-dark);
+    border: 1px solid rgba(0, 0, 0, 0.05);
     border-bottom-left-radius: 4px;
   }
 
@@ -145,6 +190,22 @@
     margin-bottom: 0;
   }
 
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    margin-bottom: 0.35rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
   p,
   ul,
   ol,
@@ -155,7 +216,19 @@
 
   ul,
   ol {
-    padding-left: 1.2rem;
+    padding-left: 1.25rem;
+
+    li + li {
+      margin-top: 0.15rem;
+    }
+  }
+
+  code {
+    font-size: 0.85em;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.06);
+    color: inherit;
   }
 
   a {
@@ -167,7 +240,32 @@
   pre {
     white-space: pre-wrap;
     font-size: 12px;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 6px;
+    padding: 0.5rem 0.65rem;
+
+    code {
+      padding: 0;
+      background: transparent;
+    }
   }
+}
+
+// Pending confirmation proposals inside an assistant message
+.vectorsearch__proposals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.vectorsearch__proposal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.35rem;
 }
 
 .vectorsearch__chat-meta {
@@ -207,7 +305,15 @@
 }
 
 .vectorsearch__chat-typing {
-  padding: 12px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 10px 14px;
+}
+
+.vectorsearch__chat-typing-label {
+  font-size: 13px;
+  color: var(--bs-gray-600);
 }
 
 .vectorsearch__chat-dots {
@@ -215,10 +321,10 @@
   gap: 4px;
 
   span {
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background-color: var(--bs-gray-600);
+    background-color: var(--bs-primary);
     animation: vectorsearchTyping 1.2s infinite ease-in-out;
 
     &:nth-child(2) { animation-delay: 0.15s; }
@@ -227,29 +333,36 @@
 }
 
 @keyframes vectorsearchTyping {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-  30% { transform: translateY(-4px); opacity: 1; }
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-3px); opacity: 1; }
 }
 
 .vectorsearch__chat-empty {
   text-align: center;
   font-size: 15px;
   color: var(--bs-gray-600);
-  width: 100%;
-  padding: 40px 10px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 36px 12px;
+}
 
-  > i {
-    font-size: 64px;
-    margin-bottom: 10px;
-    display: block;
-    color: var(--bs-gray-500);
-  }
+.vectorsearch__chat-empty-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background-color: rgba(var(--bs-primary-rgb), 0.1);
+  color: var(--bs-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
 }
 
 .vectorsearch__chat-suggestions {
   display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
   margin-top: 1.25rem;
 

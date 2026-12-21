@@ -7,6 +7,8 @@ class VectorsearchTools::ActionsTool
   include VectorsearchTools::Definition
   include VectorsearchTools::Access
 
+  default_annotations readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false
+
   ACTIONS = %w[
     projects_create projects_update projects_duplicate projects_log_create
     tasks_create tasks_update tasks_move tasks_complete tasks_uncomplete tasks_comment tasks_track tasks_check
@@ -20,26 +22,37 @@ class VectorsearchTools::ActionsTool
   # proposals stored during this run, shown as buttons under the answer
   attr_reader :proposals
 
-  def initialize(user)
+  def initialize(user, propose: true)
     @user = user
+    @propose = propose
     @proposals = []
+    @last_action_failed = false
   end
 
-  # Runs a confirmed proposal. Checks run again: permissions or data may have
-  # changed since the proposal.
+  # Runs a confirmed proposal (or a direct external MCP write). Checks run
+  # again: permissions or data may have changed since the proposal.
   def execute(type, data)
-    return "Azione non valida" unless ACTIONS.include?(type.to_s)
+    return fail_action("Azione non valida") unless ACTIONS.include?(type.to_s)
 
     error = send("check_#{type}", data)
-    return error if error
+    return fail_action(error) if error
 
     send("perform_#{type}", data)
+  end
+
+  # Invokes an action for MCP tools/call and reports [text, is_error].
+  def mcp_call(type, data)
+    @last_action_failed = false
+    result = public_send(type, data)
+    [ result, @last_action_failed ]
   end
 
   # Projects
   ##
 
-  define_function :projects_create, description: "Propose a new project, the user confirms it. To start from an existing project use projects_duplicate" do
+  define_function :projects_create,
+    description: "Propose a new project, the user confirms it. To start from an existing project use projects_duplicate",
+    direct_description: "Create a new project. To start from an existing project use projects_duplicate" do
     property :name, type: "string", description: "Project name", required: true
     property :year, type: "integer", description: "Project year", required: true
     property :code, type: "string", description: "Project code (generated when missing)", required: false
@@ -51,10 +64,12 @@ class VectorsearchTools::ActionsTool
   end
 
   def projects_create(data)
-    propose(:projects_create, data)
+    dispatch(:projects_create, data)
   end
 
-  define_function :projects_update, description: "Propose changes to a project, only the given fields change, the user confirms it" do
+  define_function :projects_update,
+    description: "Propose changes to a project, only the given fields change, the user confirms it",
+    direct_description: "Update a project, only the given fields change" do
     property :project_id, type: "integer", description: "Project ID", required: true
     property :name, type: "string", description: "New project name", required: false
     property :year, type: "integer", description: "New project year", required: false
@@ -67,10 +82,12 @@ class VectorsearchTools::ActionsTool
   end
 
   def projects_update(data)
-    propose(:projects_update, data)
+    dispatch(:projects_update, data)
   end
 
-  define_function :projects_duplicate, description: "Propose a new project similar to an existing one: same contact, folder and members, and a new empty copy of each of its boards (same columns, no tasks). The user confirms it" do
+  define_function :projects_duplicate,
+    description: "Propose a new project similar to an existing one: same contact, folder and members, and a new empty copy of each of its boards (same columns, no tasks). The user confirms it",
+    direct_description: "Duplicate an existing project: copies contact, folder and members, and creates a new empty copy of each of its boards (same columns, no tasks)" do
     property :source_project_id, type: "integer", description: "ID of the project to copy", required: true
     property :name, type: "string", description: "New project name", required: true
     property :year, type: "integer", description: "New project year (default: the source one)", required: false
@@ -79,10 +96,12 @@ class VectorsearchTools::ActionsTool
   end
 
   def projects_duplicate(data)
-    propose(:projects_duplicate, data)
+    dispatch(:projects_duplicate, data)
   end
 
-  define_function :projects_log_create, description: "Propose a note on a project, the user confirms it" do
+  define_function :projects_log_create,
+    description: "Propose a note on a project, the user confirms it",
+    direct_description: "Create a note on a project" do
     property :project_id, type: "integer", description: "Project ID", required: true
     property :title, type: "string", description: "Note title", required: true
     property :content, type: "string", description: "Note text", required: false
@@ -90,13 +109,15 @@ class VectorsearchTools::ActionsTool
   end
 
   def projects_log_create(data)
-    propose(:projects_log_create, data)
+    dispatch(:projects_log_create, data)
   end
 
   # Tasks
   ##
 
-  define_function :tasks_create, description: "Propose a new task (use task also for reminder, to-dos ecc.), the user confirms it" do
+  define_function :tasks_create,
+    description: "Propose a new task (use task also for reminder, to-dos ecc.), the user confirms it",
+    direct_description: "Create a new task (use task also for reminders, to-dos, etc.)" do
     property :user_id, type: "integer", description: "Assignee user ID", required: true
     property :title, type: "string", description: "Task title", required: true
     property :deadline, type: "string", description: "Task deadline (YYYY-MM-DD)", required: false
@@ -106,18 +127,22 @@ class VectorsearchTools::ActionsTool
   end
 
   def tasks_create(data)
-    propose(:tasks_create, data)
+    dispatch(:tasks_create, data)
   end
 
-  define_function :tasks_complete, description: "Propose to mark a task as completed, the user confirms it" do
+  define_function :tasks_complete,
+    description: "Propose to mark a task as completed, the user confirms it",
+    direct_description: "Mark a task as completed" do
     property :task_id, type: "integer", description: "Task ID", required: true
   end
 
   def tasks_complete(data)
-    propose(:tasks_complete, data)
+    dispatch(:tasks_complete, data)
   end
 
-  define_function :tasks_update, description: "Propose changes to a task, only the given fields change, the user confirms it" do
+  define_function :tasks_update,
+    description: "Propose changes to a task, only the given fields change, the user confirms it",
+    direct_description: "Update a task, only the given fields change" do
     property :task_id, type: "integer", description: "Task ID", required: true
     property :title, type: "string", description: "New task title", required: false
     property :deadline, type: "string", description: "New task deadline (YYYY-MM-DD)", required: false
@@ -126,59 +151,71 @@ class VectorsearchTools::ActionsTool
   end
 
   def tasks_update(data)
-    propose(:tasks_update, data)
+    dispatch(:tasks_update, data)
   end
 
-  define_function :tasks_move, description: "Propose to move a task to another status (column) of the board it is in, the user confirms it. The status automations run as when moving the card by hand" do
+  define_function :tasks_move,
+    description: "Propose to move a task to another status (column) of the board it is in, the user confirms it. The status automations run as when moving the card by hand",
+    direct_description: "Move a task to another status (column) of the board it is in. The status automations run as when moving the card by hand" do
     property :task_id, type: "integer", description: "Task ID", required: true
     property :procedure_status_id, type: "integer", description: "ID of the target board status", required: true
   end
 
   def tasks_move(data)
-    propose(:tasks_move, data)
+    dispatch(:tasks_move, data)
   end
 
-  define_function :tasks_uncomplete, description: "Propose to reopen a completed task, the user confirms it" do
+  define_function :tasks_uncomplete,
+    description: "Propose to reopen a completed task, the user confirms it",
+    direct_description: "Reopen a completed task" do
     property :task_id, type: "integer", description: "Task ID", required: true
   end
 
   def tasks_uncomplete(data)
-    propose(:tasks_uncomplete, data)
+    dispatch(:tasks_uncomplete, data)
   end
 
-  define_function :tasks_track, description: "Propose to log time worked by the user on a task, the user confirms it" do
+  define_function :tasks_track,
+    description: "Propose to log time worked by the user on a task, the user confirms it",
+    direct_description: "Log time worked by the user on a task" do
     property :task_id, type: "integer", description: "Task ID", required: true
     property :minutes, type: "integer", description: "Time worked in minutes", required: true
     property :date, type: "string", description: "Day of the work (YYYY-MM-DD, default: today)", required: false
   end
 
   def tasks_track(data)
-    propose(:tasks_track, data)
+    dispatch(:tasks_track, data)
   end
 
-  define_function :tasks_check, description: "Propose to check or uncheck an item of a task checklist, the user confirms it" do
+  define_function :tasks_check,
+    description: "Propose to check or uncheck an item of a task checklist, the user confirms it",
+    direct_description: "Check or uncheck an item of a task checklist" do
     property :task_id, type: "integer", description: "Task ID", required: true
     property :check_id, type: "integer", description: "Checklist item ID", required: true
     property :checked, type: "boolean", description: "true to check the item, false to uncheck it", required: true
   end
 
   def tasks_check(data)
-    propose(:tasks_check, data)
+    dispatch(:tasks_check, data)
   end
 
-  define_function :tasks_comment, description: "Propose a comment on a task, the user confirms it" do
+  define_function :tasks_comment,
+    description: "Propose a comment on a task, the user confirms it",
+    direct_description: "Add a comment on a task" do
     property :task_id, type: "integer", description: "Task ID", required: true
     property :content, type: "string", description: "Comment text (markdown)", required: true
   end
 
   def tasks_comment(data)
-    propose(:tasks_comment, data)
+    dispatch(:tasks_comment, data)
   end
 
   # CRM
   ##
 
-  define_function :crm_contact_create, description: "Propose a new CRM contact (customer or lead), the user confirms it" do
+  define_function :crm_contact_create,
+    description: "Propose a new CRM contact (customer or lead), the user confirms it",
+    direct_description: "Create a new CRM contact (customer or lead)" do
     property :name, type: "string", description: "Contact name", required: true
     property :vat_number, type: "string", description: "VAT number", required: false
     property :email, type: "string", description: "Email", required: false
@@ -189,59 +226,80 @@ class VectorsearchTools::ActionsTool
   end
 
   def crm_contact_create(data)
-    propose(:crm_contact_create, data)
+    dispatch(:crm_contact_create, data)
   end
 
-  define_function :crm_communication_create, description: "Propose to add a contact to a CRM campaign (a new communication to send), the user confirms it" do
+  define_function :crm_communication_create,
+    description: "Propose to add a contact to a CRM campaign (a new communication to send), the user confirms it",
+    direct_description: "Add a contact to a CRM campaign (a new communication to send)" do
     property :campaign_id, type: "integer", description: "Campaign ID", required: true
     property :contact_id, type: "integer", description: "Contact ID", required: true
   end
 
   def crm_communication_create(data)
-    propose(:crm_communication_create, data)
+    dispatch(:crm_communication_create, data)
   end
 
-  define_function :crm_communication_send, description: "Propose to mark a CRM communication as sent, the user confirms it. It cannot be undone" do
+  define_function :crm_communication_send,
+    description: "Propose to mark a CRM communication as sent, the user confirms it. It cannot be undone",
+    direct_description: "Mark a CRM communication as sent. It cannot be undone",
+    annotations: { destructiveHint: true } do
     property :communication_id, type: "integer", description: "Communication ID", required: true
     property :date, type: "string", description: "Send date (YYYY-MM-DD, default: today)", required: false
   end
 
   def crm_communication_send(data)
-    propose(:crm_communication_send, data)
+    dispatch(:crm_communication_send, data)
   end
 
-  define_function :crm_communication_close, description: "Propose to register the outcome of a sent CRM communication, the user confirms it. It cannot be undone" do
+  define_function :crm_communication_close,
+    description: "Propose to register the outcome of a sent CRM communication, the user confirms it. It cannot be undone",
+    direct_description: "Register the outcome of a sent CRM communication. It cannot be undone",
+    annotations: { destructiveHint: true } do
     property :communication_id, type: "integer", description: "Communication ID", required: true
     property :outcome, type: "string", description: "won or lost", enum: %w[won lost], required: true
     property :date, type: "string", description: "Outcome date (YYYY-MM-DD, default: today)", required: false
   end
 
   def crm_communication_close(data)
-    propose(:crm_communication_close, data)
+    dispatch(:crm_communication_close, data)
   end
 
-  define_function :crm_communication_log_create, description: "Propose a note on a CRM communication, the user confirms it" do
+  define_function :crm_communication_log_create,
+    description: "Propose a note on a CRM communication, the user confirms it",
+    direct_description: "Add a note on a CRM communication" do
     property :communication_id, type: "integer", description: "Communication ID", required: true
     property :content, type: "string", description: "Note text", required: true
   end
 
   def crm_communication_log_create(data)
-    propose(:crm_communication_log_create, data)
+    dispatch(:crm_communication_log_create, data)
   end
 
-  define_function :crm_follow_up_create, description: "Propose to register a follow-up (reminder sent today) on a sent CRM communication, the user confirms it" do
+  define_function :crm_follow_up_create,
+    description: "Propose to register a follow-up (reminder sent today) on a sent CRM communication, the user confirms it",
+    direct_description: "Register a follow-up (reminder sent today) on a sent CRM communication" do
     property :communication_id, type: "integer", description: "Communication ID", required: true
   end
 
   def crm_follow_up_create(data)
-    propose(:crm_follow_up_create, data)
+    dispatch(:crm_follow_up_create, data)
   end
 
   private
 
+  def dispatch(type, data)
+    @propose ? propose(type, data) : execute(type, data)
+  end
+
+  def fail_action(message)
+    @last_action_failed = true
+    message
+  end
+
   def propose(type, data)
     error = send("check_#{type}", data)
-    return error if error
+    return fail_action(error) if error
 
     id = SecureRandom.hex(8)
     label = send("label_#{type}", data)
@@ -548,14 +606,14 @@ class VectorsearchTools::ActionsTool
       project.projects_members.create!(user: @user, role: " - ")
       true
     end
-    return "Progetto non creato: #{project.errors.full_messages.to_sentence}" unless saved
+    return fail_action("Progetto non creato: #{project.errors.full_messages.to_sentence}") unless saved
 
     "Progetto «#{project.name}» creato (ID: #{project.id}, codice #{project.code})."
   end
 
   def perform_projects_update(data)
     project = Project.find(data[:project_id])
-    return "Progetto non modificato: #{project.errors.full_messages.to_sentence}" unless project.update(project_attributes(data))
+    return fail_action("Progetto non modificato: #{project.errors.full_messages.to_sentence}") unless project.update(project_attributes(data))
 
     "Progetto «#{project.name}» aggiornato."
   end
@@ -576,7 +634,7 @@ class VectorsearchTools::ActionsTool
       boards_to_copy(source).each { |board| project.procedures.new.clone(board, board.name) }
       true
     end
-    return "Progetto non creato: #{project.errors.full_messages.to_sentence}" unless saved
+    return fail_action("Progetto non creato: #{project.errors.full_messages.to_sentence}") unless saved
 
     "Progetto «#{project.name}» creato copiando «#{source.name}» (ID: #{project.id}, codice #{project.code})."
   end
@@ -590,7 +648,7 @@ class VectorsearchTools::ActionsTool
       content: (ActionController::Base.helpers.simple_format(data[:content]) if data[:content].present?),
       user: @user
     )
-    return "Nota non salvata: #{log.errors.full_messages.to_sentence}" unless log.persisted?
+    return fail_action("Nota non salvata: #{log.errors.full_messages.to_sentence}") unless log.persisted?
 
     "Nota «#{log.title}» aggiunta al progetto «#{project.name}»."
   end
@@ -612,21 +670,21 @@ class VectorsearchTools::ActionsTool
       task.procedures_items.create!(procedure_id: data[:procedure_id], procedures_status_id: data[:procedure_status_id]) if data[:procedure_id].present?
       true
     end
-    return "Task non creato: #{task.errors.full_messages.to_sentence}" unless saved
+    return fail_action("Task non creato: #{task.errors.full_messages.to_sentence}") unless saved
 
     "Task «#{task.title}» creato (ID: #{task.id})."
   end
 
   def perform_tasks_complete(data)
     task = Task.find(data[:task_id])
-    return "Task non completato: #{task.errors.full_messages.to_sentence}" unless task.update(completed: true)
+    return fail_action("Task non completato: #{task.errors.full_messages.to_sentence}") unless task.update(completed: true)
 
     "Task «#{task.title}» completato."
   end
 
   def perform_tasks_update(data)
     task = Task.find(data[:task_id])
-    return "Task non modificato: #{task.errors.full_messages.to_sentence}" unless task.update(task_attributes(data))
+    return fail_action("Task non modificato: #{task.errors.full_messages.to_sentence}") unless task.update(task_attributes(data))
     # same acceptance rule as TasksController#edit_action
     task.update(accepted: true) if @user.policy?("tasks_acceptance") && !task.accepted
 
@@ -638,14 +696,14 @@ class VectorsearchTools::ActionsTool
     status = Procedures::Status.find(data[:procedure_status_id])
     item = task.procedures_items.find_by!(procedure_id: status.procedure_id)
     # on top of the column, like a card dropped there; the automations run inside #move
-    return "Task non spostato: #{item.errors.full_messages.to_sentence}" unless item.move(status.id, 1)
+    return fail_action("Task non spostato: #{item.errors.full_messages.to_sentence}") unless item.move(status.id, 1)
 
     "Task «#{task.title}» spostato nello stato «#{status.title}»."
   end
 
   def perform_tasks_uncomplete(data)
     task = Task.find(data[:task_id])
-    return "Task non riaperto: #{task.errors.full_messages.to_sentence}" unless task.update(completed: false)
+    return fail_action("Task non riaperto: #{task.errors.full_messages.to_sentence}") unless task.update(completed: false)
 
     "Task «#{task.title}» riaperto."
   end
@@ -669,35 +727,35 @@ class VectorsearchTools::ActionsTool
   def perform_tasks_comment(data)
     task = Task.find(data[:task_id])
     comment = task.tasks_comments.create(content: data[:content], user_id: @user.id)
-    return "Commento non salvato: #{comment.errors.full_messages.to_sentence}" unless comment.persisted?
+    return fail_action("Commento non salvato: #{comment.errors.full_messages.to_sentence}") unless comment.persisted?
 
     "Commento aggiunto al task «#{task.title}»."
   end
 
   def perform_crm_contact_create(data)
     contact = Contact.new(contact_attributes(data))
-    return "Contatto non creato: #{contact.errors.full_messages.to_sentence}" unless contact.save
+    return fail_action("Contatto non creato: #{contact.errors.full_messages.to_sentence}") unless contact.save
 
     "Contatto «#{contact.name}» creato (ID: #{contact.id})."
   end
 
   def perform_crm_communication_create(data)
     communication = Communication.new(campaign_id: data[:campaign_id], contact_id: data[:contact_id])
-    return "Comunicazione non creata: #{communication.errors.full_messages.to_sentence}" unless communication.save
+    return fail_action("Comunicazione non creata: #{communication.errors.full_messages.to_sentence}") unless communication.save
 
     "Comunicazione #{communication_name(communication_id: communication.id)} creata (ID: #{communication.id})."
   end
 
   def perform_crm_communication_send(data)
     communication = Communication.find(data[:communication_id])
-    return "Comunicazione non inviata: #{communication.errors.full_messages.to_sentence}" unless communication.mark_sent(action_date(data))
+    return fail_action("Comunicazione non inviata: #{communication.errors.full_messages.to_sentence}") unless communication.mark_sent(action_date(data))
 
     "Comunicazione #{communication_name(data)} segnata come inviata."
   end
 
   def perform_crm_communication_close(data)
     communication = Communication.find(data[:communication_id])
-    return "Esito non registrato: #{communication.errors.full_messages.to_sentence}" unless communication.mark_closed(data[:outcome], action_date(data))
+    return fail_action("Esito non registrato: #{communication.errors.full_messages.to_sentence}") unless communication.mark_closed(data[:outcome], action_date(data))
 
     "Esito «#{communication.status_string.downcase}» registrato sulla comunicazione #{communication_name(data)}."
   end
@@ -706,14 +764,14 @@ class VectorsearchTools::ActionsTool
     communication = Communication.find(data[:communication_id])
     # rich text: simple_format keeps the line breaks and sanitizes the text
     log = communication.communications_logs.create(content: ActionController::Base.helpers.simple_format(data[:content]), user: @user)
-    return "Nota non salvata: #{log.errors.full_messages.to_sentence}" unless log.persisted?
+    return fail_action("Nota non salvata: #{log.errors.full_messages.to_sentence}") unless log.persisted?
 
     "Nota aggiunta alla comunicazione #{communication_name(data)}."
   end
 
   def perform_crm_follow_up_create(data)
     communication = Communication.find(data[:communication_id])
-    return "Follow-up non registrato: #{communication.errors.full_messages.to_sentence}" unless communication.register_follow_up(Date.today, @user)
+    return fail_action("Follow-up non registrato: #{communication.errors.full_messages.to_sentence}") unless communication.register_follow_up(Date.today, @user)
 
     "Follow-up registrato sulla comunicazione #{communication_name(data)}."
   end

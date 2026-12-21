@@ -17,7 +17,7 @@
     <% if tool[:external] %>
       <a href="<%= tool[:href] %>" target="_blank" rel="noopener" class="btn btn-outline-primary mt-4 align-self-start"><%= tool[:cta] %></a>
     <% else %>
-      <a href="<%= tool[:href] %>" data-turbo-frame="_top" class="btn btn-outline-primary mt-4 align-self-start"><%= tool[:cta] %></a>
+      <a href="<%= tool[:href] %>" data-turbo-frame="<%= tool[:turbo_frame] || '_top' %>" class="btn btn-outline-primary mt-4 align-self-start"><%= tool[:cta] %></a>
     <% end %>
   </div>
 </div>
