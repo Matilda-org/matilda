@@ -97,13 +97,14 @@ class UsersControllerTest < ActionController::TestCase
     assert_equal old_version + 1, user.session_version
   end
 
-  test "mcp modal shows endpoint and config without leaking existing api key, while regenerate shows new key once" do
+  test "mcp modal shows endpoint and auth without leaking existing api key, while regenerate shows new key once" do
     existing_key = @user.api_key
 
     get :actions, params: { type: "mcp", id: @user.id }
     assert_response :success
     assert_includes @response.body, "/mcp"
-    assert_includes @response.body, "mcpServers"
+    assert_includes @response.body, "Authorization: Bearer"
+    assert_not_includes @response.body, "mcpServers"
     assert_not_includes @response.body, existing_key
 
     post :regenerate_api_key_action, params: { id: @user.id, confirm: "RIGENERA" }
@@ -111,7 +112,7 @@ class UsersControllerTest < ActionController::TestCase
     @user.reload
     assert_not_equal existing_key, @user.api_key
     assert_includes @response.body, @user.api_key
-    assert_includes @response.body, "mcpServers"
+    assert_includes @response.body, "/mcp"
   end
 
   test "dashboard groups assigned tasks by deadline and hides empty groups" do

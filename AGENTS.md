@@ -14,7 +14,7 @@ Ruby on Rails project management app. Uses Hotwire, Stimulus, Bootstrap, Sprocke
 ## API
 
 - JSON API under `/api/v1` (`app/controllers/api/v1`), authenticated with a per-user API key (`X-API-Key` header). The key authenticates a real user, so `Users::Policy` checks and the `only_data_projects_as_member` scoping apply to API requests too.
-- Users generate/regenerate their key from their profile page ("Rigenera API Key", which also shows a ready-to-copy MCP JSON snippet pre-filled with the new key once); the key is shown only once. Connection instructions for `/mcp` (endpoint URL, JSON config, Claude Code CLI) are always accessible without revealing the key via "Connessione MCP" in the profile dropdown, the AI assistant header (`bi-plug`), and Strumenti → Integrazioni.
+- Users generate/regenerate their key from their profile page ("Rigenera API Key", which shows the new key once alongside the MCP endpoint); the key is shown only once. Connection parameters for `/mcp` (endpoint URL and Bearer auth header) are always accessible without revealing the key via "Connessione MCP" in the profile dropdown, the AI assistant header (`bi-plug`), and Strumenti → Integrazioni.
 - Project notes can be created via `POST /api/v1/projects/:id/logs` (policy `projects_manage_logs`, `content` is rich text HTML, `date` defaults to today).
 - OpenAPI spec lives in `config/openapi/v1.yaml`, served at `/api/v1/openapi` with Swagger UI at `/api/v1/docs`. A test (`test/controllers/api/v1/docs_test.rb`) fails if a route is missing from the spec — update the YAML when adding endpoints.
 
