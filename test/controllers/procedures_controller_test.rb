@@ -190,7 +190,7 @@ class ProceduresControllerTest < ActionController::TestCase
     )
   end
 
-  test "columns are moved from their menu, only where they can go" do
+  test "column menu moves the column only where it can go and takes tasks in" do
     grant_policy("procedures_show", "procedures_edit")
     procedure = procedures(:one)
     procedure.procedures_statuses.destroy_all
@@ -205,6 +205,7 @@ class ProceduresControllerTest < ActionController::TestCase
         assert_select "#{menu} a[href='#{procedures_move_status_action_path(id: procedure.id, status_id: status.id, direction: direction)}']", count: 1
       end
       assert_select "#{menu} button[disabled]", count: 2
+      assert_select "#{menu} a[href*='take-tasks-to-status-action']", count: 4
     end
   end
 

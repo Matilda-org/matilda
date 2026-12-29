@@ -14,6 +14,12 @@
 
 .c-kanban__status-header {
   background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+
+  // Long menu: on short screens it scrolls instead of ending off screen
+  .dropdown-menu {
+    max-height: calc(100svh - 230px);
+    overflow-y: auto;
+  }
 }
 
 @media screen and (max-width: $breakpoint-md-max-incl) {
