@@ -190,6 +190,24 @@ class ProceduresControllerTest < ActionController::TestCase
     )
   end
 
+  test "columns are moved from their menu, only where they can go" do
+    grant_policy("procedures_show", "procedures_edit")
+    procedure = procedures(:one)
+    procedure.procedures_statuses.destroy_all
+    first, last = %w[First Last].map { |title| procedure.procedures_statuses.create!(title: title) }
+
+    get :show, params: { id: procedure.id }
+
+    { first => %w[right right-full], last => %w[left left-full] }.each do |status, directions|
+      menu = "##{ActionView::RecordIdentifier.dom_id(status, "kanban-status")} .c-kanban__status-header .dropdown-menu"
+      assert_select "#{menu} a[href*='move-status-action']", count: 2
+      directions.each do |direction|
+        assert_select "#{menu} a[href='#{procedures_move_status_action_path(id: procedure.id, status_id: status.id, direction: direction)}']", count: 1
+      end
+      assert_select "#{menu} button[disabled]", count: 2
+    end
+  end
+
   test "duplicate_status_action" do
     procedure = procedures(:one)
     status = procedure.procedures_statuses.first
