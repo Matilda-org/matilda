@@ -1,8 +1,41 @@
-<div class="c-global-search__state">
-  <span class="c-global-search__state-icon" aria-hidden="true"><i class="bi bi-lightning-charge"></i></span>
-  <p class="c-global-search__state-title">Cerca in progetti, task, board e credenziali</p>
-  <p class="c-global-search__state-text">Digita almeno <%= GlobalSearch::MIN_LENGTH %> caratteri.</p>
-</div>
+<%
+
+# Recent searches only while the field is empty: once typing starts they are noise
+query ||= nil
+recent_searches = query.blank? ? @session_user.cached_users_logs_search_values : []
+
+%>
+
+<% if recent_searches.any? %>
+  <div class="c-global-search__group" role="group" aria-labelledby="global-search-group-recent">
+    <div class="c-global-search__group-label" id="global-search-group-recent" role="presentation">Ricerche recenti</div>
+    <% recent_searches.each_with_index do |value, index| %>
+      <%# No prefetch: opening a search logs it %>
+      <a
+        href="<%= users_show_path(@session_user_id, search: value) %>"
+        id="global-search-option-recent-<%= index %>"
+        class="c-global-search__option c-global-search__option--recent"
+        role="option"
+        aria-selected="false"
+        tabindex="-1"
+        data-turbo-frame="_top"
+        data-turbo-prefetch="false"
+      >
+        <span class="c-global-search__type" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+        <span class="c-global-search__body">
+          <span class="c-global-search__title"><%= value %></span>
+        </span>
+        <span class="c-global-search__enter" aria-hidden="true"><i class="bi bi-arrow-return-left"></i></span>
+      </a>
+    <% end %>
+  </div>
+<% else %>
+  <div class="c-global-search__state">
+    <span class="c-global-search__state-icon" aria-hidden="true"><i class="bi bi-lightning-charge"></i></span>
+    <p class="c-global-search__state-title">Cerca in progetti, task, board e credenziali</p>
+    <p class="c-global-search__state-text">Digita almeno <%= GlobalSearch::MIN_LENGTH %> caratteri.</p>
+  </div>
+<% end %>
 <div class="c-global-search__footer">
   <%= render "search/shortcuts" %>
 </div>

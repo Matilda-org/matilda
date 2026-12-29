@@ -50,7 +50,7 @@ export default class extends Controller {
   announce () {
     if (!this.hasStatusTarget) return
 
-    const results = this.resultsTarget.querySelectorAll('[role="option"]:not(.c-global-search__option--all)').length
+    const results = this.resultsTarget.querySelectorAll('[role="option"]:not(.c-global-search__option--all, .c-global-search__option--recent)').length
     const state = this.resultsTarget.querySelector('.c-global-search__state-title')?.textContent.trim()
     this.statusTarget.textContent = results ? `${results} ${results === 1 ? 'risultato' : 'risultati'}` : (state || '')
   }

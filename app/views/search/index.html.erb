@@ -40,7 +40,7 @@ groups = [
 
 <%= turbo_frame_tag "global-search-results" do %>
   <% if !@global_search.valid? %>
-    <%= render "search/hint" %>
+    <%= render "search/hint", query: query %>
   <% elsif @results.values.all?(&:empty?) %>
     <div class="c-global-search__state">
       <span class="c-global-search__state-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
