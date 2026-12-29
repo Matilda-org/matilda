@@ -55,7 +55,7 @@ statuses = procedure.procedures_statuses.order(order: :asc).to_a
               <li><hr class="dropdown-divider"></li>
               <li><h6 class="dropdown-header">Porta qui i task</h6></li>
               <% { 'not_completed' => 'Non completati', 'not_completed_present_past' => 'Scaduti e di oggi', 'not_completed_future' => 'Futuri', 'completed' => 'Completati' }.each do |tasks_type, label| %>
-                <li><a class="dropdown-item" href="<%= procedures_take_tasks_to_status_action_path(id: procedure.id, status_id: status.id, tasks_type: tasks_type) %>" data-turbo-method="post" data-turbo-frame="<%= dom_id(procedure, 'kanban') %>"><%= label %></a></li>
+                <li><a class="dropdown-item" href="<%= procedures_take_tasks_to_status_action_path(id: procedure.id, status_id: status.id, tasks_type: tasks_type) %>" data-turbo-method="post" data-turbo-confirm="Spostare in “<%= status.title %>” tutti i task <%= label.downcase %> della board?" data-turbo-frame="<%= dom_id(procedure, 'kanban') %>"><%= label %></a></li>
               <% end %>
             <% end %>
             <li><hr class="dropdown-divider"></li>

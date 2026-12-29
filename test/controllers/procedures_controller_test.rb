@@ -205,7 +205,7 @@ class ProceduresControllerTest < ActionController::TestCase
         assert_select "#{menu} a[href='#{procedures_move_status_action_path(id: procedure.id, status_id: status.id, direction: direction)}']", count: 1
       end
       assert_select "#{menu} button[disabled]", count: 2
-      assert_select "#{menu} a[href*='take-tasks-to-status-action']", count: 4
+      assert_select "#{menu} a[href*='take-tasks-to-status-action'][data-turbo-confirm*='#{status.title}']", count: 4
     end
   end
 
