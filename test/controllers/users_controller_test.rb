@@ -132,4 +132,16 @@ class UsersControllerTest < ActionController::TestCase
     end
     assert_select "turbo-frame#module-tasks-followed"
   end
+
+  test "header shows the add task shortcut only on the dashboard" do
+    grant_policy("users_show", "users_edit", "tasks_create")
+    shortcut = "turbo-frame#page-header a.d-md-none[aria-label='Aggiungi task']:not([hidden])"
+
+    get :show, params: { id: @user.id }
+    assert_select shortcut, count: 1
+
+    get :show, params: { id: users(:two).id }
+    assert_response :success
+    assert_select shortcut, count: 0
+  end
 end

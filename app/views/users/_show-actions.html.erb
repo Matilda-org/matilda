@@ -9,6 +9,19 @@
     <i class="bi bi-hourglass-split"></i> <%= track_time(@user.daily_tasks_tracks_time_spent) %>
   </span>
 
+  <%# Mobile shortcut: the card footer button sits below the whole task list %>
+  <% if @_is_dashboard %>
+    <a
+      href="<%= tasks_actions_path(type: 'create', turbo_frame_key: 'module-tasks-assigned') %>"
+      data-turbo-frame="action"
+      class="btn btn-primary d-md-none me-2"
+      aria-label="Aggiungi task"
+      <%= policy_guard('tasks_create') %>
+    >
+      <i class="bi bi-plus-circle" aria-hidden="true"></i>
+    </a>
+  <% end %>
+
   <div class="dropdown">
     <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Apri menu utente">
       <i class="bi bi-three-dots"></i>
