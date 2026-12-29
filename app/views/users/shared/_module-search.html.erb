@@ -9,21 +9,15 @@ search_has_results = false
 
 <%= turbo_frame_tag 'module-search' do %>
 
-  <%# On mobile the navbar search covers this: the field shows only to refine a running search %>
-  <div class="pt-1 pb-2 border-bottom c-sticky-toolbar <%= 'd-none d-md-block' if search.blank? %>">
-    <%= form_tag '', method: :get, class: 'd-flex', data: { turbo_frame: 'module-search-results', controller: 'filters' } do %>
-      <div class="input-group">
-        <input type="text" name="search" list="moduleSearchSuggestions" class="form-control" placeholder="Ricerca" value="<%= search %>" aria-label="Ricerca" data-filters-target="inputToClear" data-action="keyup->filters#submitDebounced" autofocus>
-        <button class="btn btn-light border" type="button" data-action="click->filters#clear" aria-label="Cancella ricerca"><i class="bi bi-x-circle"></i></button>
-        <button class="btn btn-primary" data-filters-target="submit" type="submit" aria-label="Cerca"><i class="bi bi-search"></i></button>
-      </div>
-      <datalist id="moduleSearchSuggestions">
-        <% @session_user.cached_users_logs_search_values.each do |log_value| %>
-          <option value="<%= log_value %>"><%= log_value %></option>
-        <% end %>
-      </datalist>
-    <% end %>
-  </div>
+  <%# The only search field is the navbar one: here just what is being shown and the way out %>
+  <% if search.present? %>
+    <div class="pt-1 pb-2 border-bottom d-flex align-items-center justify-content-between gap-2 c-sticky-toolbar">
+      <span class="min-w-0 text-truncate" title="<%= search %>">Risultati per <b>“<%= search %>”</b></span>
+      <a class="btn btn-sm btn-primary flex-shrink-0" href="<%= users_show_path(@session_user_id) %>" data-turbo-frame="_top">
+        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Annulla ricerca
+      </a>
+    </div>
+  <% end %>
 
   <div class="mt-3">
     <%= turbo_frame_tag 'module-search-results' do %>

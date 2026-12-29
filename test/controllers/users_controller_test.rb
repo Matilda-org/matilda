@@ -133,12 +133,16 @@ class UsersControllerTest < ActionController::TestCase
     assert_select "turbo-frame#module-tasks-followed"
   end
 
-  test "dashboard search field is hidden on mobile unless a search is running" do
+  test "dashboard search is driven by the navbar field only" do
     get :show, params: { id: @user.id }
-    assert_select "turbo-frame#module-search .c-sticky-toolbar.d-none.d-md-block input[name='search']", count: 1
+    assert_select "input[name='search']", count: 1
+    assert_select "#dashboard-search", text: /Risultati per/, count: 0
 
     get :show, params: { id: @user.id, search: "progetto" }
-    assert_select "turbo-frame#module-search .c-sticky-toolbar:not(.d-none) input[name='search'][value='progetto']", count: 1
+    assert_select "input[name='search']", count: 1
+    assert_select "#global-search[value='progetto']", count: 1
+    assert_select "#dashboard-search", text: /Risultati per “progetto”/
+    assert_select "#dashboard-search a[href='#{users_show_path(@user.id)}']", text: /Annulla ricerca/
   end
 
   test "header shows the add task shortcut only on the dashboard" do
