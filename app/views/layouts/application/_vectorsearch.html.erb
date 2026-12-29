@@ -1,10 +1,6 @@
 <% if @session_user %>
 
-  <div class="vectorsearch" data-controller="vectorsearch" data-action="turbo:submit-start->vectorsearch#submitStart turbo:submit-end->vectorsearch#submitEnd turbo:before-fetch-response->vectorsearch#beforeFetchResponse keydown.esc@window->vectorsearch#close">
-    <button type="button" class="vectorsearch__opener shadow" data-vectorsearch-target="opener" data-action="click->vectorsearch#toggle" aria-label="Apri assistente virtuale" aria-expanded="false">
-      <i class="bi bi-robot" aria-hidden="true"></i>
-    </button>
-
+  <div class="vectorsearch" data-controller="vectorsearch" data-action="click@window->vectorsearch#openFromNavbar turbo:submit-start->vectorsearch#submitStart turbo:submit-end->vectorsearch#submitEnd turbo:before-fetch-response->vectorsearch#beforeFetchResponse keydown@window->vectorsearch#closeOnEscape">
     <div class="vectorsearch__content" data-vectorsearch-target="content" role="dialog" aria-label="Assistente virtuale" aria-hidden="true">
       <div class="card shadow border-0 overflow-hidden">
         <div class="card-header bg-primary text-white d-flex align-items-center justify-content-between py-2 px-3">

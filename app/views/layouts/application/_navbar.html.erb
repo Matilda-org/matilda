@@ -24,18 +24,21 @@
             </div>
           <% end %>
 
-          <div class="d-flex align-items-center">
-            <a class="btn btn-link text-white d-md-none me-1 fs-5" href="<%= search_results_path %>" data-turbo="false" data-global-search-open aria-controls="global-search" aria-label="Cerca"><i class="bi bi-search"></i></a>
+          <div class="d-flex align-items-center ms-auto">
+            <a class="btn btn-link text-white d-md-none px-2 fs-5" href="<%= search_results_path %>" data-turbo="false" data-global-search-open aria-controls="global-search" aria-label="Cerca"><i class="bi bi-search"></i></a>
             <div class="me-2">
               <%= render 'tasks/tracker' %>
             </div>
+            <% if Setting.get('vectorsearch_openai_key') %>
+              <button type="button" class="btn btn-link text-white c-navbar-assistant" data-vectorsearch-open data-controller="tooltip" data-tooltip="Assistente" aria-label="Apri assistente virtuale" aria-haspopup="dialog"><i class="bi bi-robot" aria-hidden="true"></i></button>
+            <% end %>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Apri menu">
               <i class="bi bi-list"></i>
             </button>
           </div>
 
-          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <div class="collapse navbar-collapse flex-md-grow-0" id="navbarSupportedContent">
             <div class="me-auto"></div>
             <ul class="navbar-nav mb-2 mt-3 mt-md-0 mb-md-0">
               <%= render 'layouts/application/menu' %>

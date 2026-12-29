@@ -9,7 +9,6 @@ const SCROLL_THRESHOLD = 96
 // locks the composer to avoid double sends and offers a retry on failure.
 export default class extends Controller {
   static targets = [
-    'opener',
     'content',
     'background',
     'expandButton',
@@ -49,18 +48,23 @@ export default class extends Controller {
     if (this.isOpen) this.textareaTarget.focus()
   }
 
-  toggle (e) {
-    this.isOpen ? this.close(e) : this.open(e)
+  // The button lives in the navbar, outside this element
+  openFromNavbar (e) {
+    if (e.target.closest('[data-vectorsearch-open]')) this.open(e)
+  }
+
+  // Checked by hand: key filters (keydown.esc) need Stimulus 3.2. A confirmation
+  // open above the panel takes the key for itself.
+  closeOnEscape (e) {
+    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) this.close(e)
   }
 
   open (e) {
     e?.preventDefault()
 
-    this.element.classList.add('is-open')
     this.contentTarget.classList.add('is-open')
     this.contentTarget.setAttribute('aria-hidden', 'false')
     this.backgroundTarget.classList.add('is-open')
-    if (this.hasOpenerTarget) this.openerTarget.setAttribute('aria-expanded', 'true')
     this.scrollToBottom()
     if (this.hasTextareaTarget) this.textareaTarget.focus()
   }
@@ -75,11 +79,9 @@ export default class extends Controller {
       document.activeElement.blur()
     }
 
-    this.element.classList.remove('is-open')
     this.contentTarget.classList.remove('is-open')
     this.contentTarget.setAttribute('aria-hidden', 'true')
     this.backgroundTarget.classList.remove('is-open')
-    if (this.hasOpenerTarget) this.openerTarget.setAttribute('aria-expanded', 'false')
   }
 
   toggleExpand () {
