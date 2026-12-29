@@ -18,7 +18,8 @@
 
     <% if @_is_dashboard %>
       <%= render 'shared/page-card',
-        title: @search.present? ? "Ricerca" : "Progetti",
+        title: @search.present? ? "Ricerca" : "Progetti attivi",
+        counter: @search.present? ? nil : @projects.length,
         id: "dashboard-search",
         full: true,
         always_open: true,
