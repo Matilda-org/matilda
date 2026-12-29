@@ -41,7 +41,7 @@ image_alt ||= nil
           >
         <% end %>
         <div class="c-page-header__intestation">
-          <h1 class="c-page-header__title fs-3 mb-0 h-text-oneline" title="<%= strip_tags(title.to_s) %>"><%= title %></h1>
+          <h1 class="c-page-header__title fs-3 mb-0 h-text-oneline" <%= tag.attributes(title: plain_text(title)) %>><%= title %></h1>
           <% if subtitle %>
             <div class="c-page-header__subtitle text-muted h-text-oneline <%= subtitle_classes %>" style="position: relative;"><%= subtitle %></div>
           <% end %>

@@ -66,6 +66,23 @@ class SecurityRegressionsTest < ActionDispatch::IntegrationTest
     assert_not_includes @response.body, credentials(:one).name
   end
 
+  test "quotes in a name do not add attributes to the page header and cards" do
+    name = %(Rossi" data-controller="injected" x=")
+    projects(:one).procedures.create!(name: name, resources_type: "tasks", project_primary: true)
+    task = Task.create!(title: name, user: @user, accepted: true)
+    grant(@user, "projects_show")
+    grant(@user, "tasks_show")
+    sign_in_as(@user)
+
+    get projects_show_path(projects(:one))
+    assert_select ".c-page-card__header", text: /injected/
+    assert_select "[data-controller='injected']", count: 0
+
+    get tasks_show_path(task)
+    assert_select "h1[title='#{name.gsub("'", "\\'")}']", count: 1
+    assert_select "[data-controller='injected']", count: 0
+  end
+
   test "names are escaped in cards" do
     projects(:one).update_columns(name: "<img src=x onerror=alert(1)>")
     grant(@user, "projects_index")

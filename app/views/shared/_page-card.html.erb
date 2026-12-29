@@ -20,7 +20,7 @@ collapsed = !always_open && !default_open
 
 %>
 
-<div <%= tag.attributes(id: id) %> class="c-page-card card w-100 shadow <%= auto ? '' : 'h-100' %> <%= classes %>" data-controller="page-card" data-page-card-key-value="<%= strip_tags(title.to_s) %>" data-page-card-default-open-value="<%= default_open %>">
+<div <%= tag.attributes(id: id) %> class="c-page-card card w-100 shadow <%= auto ? '' : 'h-100' %> <%= classes %>" data-controller="page-card" <%= tag.attributes("data-page-card-key-value": plain_text(title)) %> data-page-card-default-open-value="<%= default_open %>">
   <button
     type="button"
     data-page-card-target="header"
@@ -28,7 +28,7 @@ collapsed = !always_open && !default_open
     class="c-page-card__header card-header d-flex justify-content-between align-items-center rounded-bottom border-bottom-0 w-100"
     aria-expanded="<%= collapsed ? 'false' : 'true' %>"
     aria-controls="<%= content_id %>"
-    aria-label="<%= collapsed ? 'Apri sezione' : 'Sezione sempre aperta' %>: <%= strip_tags(title.to_s) %>"
+    <%= tag.attributes("aria-label": "#{collapsed ? 'Apri sezione' : 'Sezione sempre aperta'}: #{plain_text(title)}") %>
     <%= always_open ? 'disabled' : '' %>
   >
     <span class="fs-4 mb-0 h-text-oneline text-white fw-semibold"><%= title %></span>

@@ -58,6 +58,12 @@ module ApplicationHelper
     ""
   end
 
+  # Text of a title that may be markup (link_to, safe_join). In an attribute pass it
+  # through tag.attributes: strip_tags leaves the quotes as they are.
+  def plain_text(text)
+    text.html_safe? ? strip_tags(text) : text.to_s
+  end
+
   def nav_title(key)
     return @_nav_title if @_nav_title
 
