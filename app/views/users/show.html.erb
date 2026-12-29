@@ -10,11 +10,13 @@
 <% if @_is_dashboard %>
   <%= turbo_stream_from dom_id(@user) %>
   <%= render 'users/stats', user: @user %>
+  <%= render 'users/shared/shortcuts' if @search.blank? %>
 <% end %>
 
 <%= render 'shared/page-grid' do %>
 
-  <%= render 'shared/page-grid-item' do %>
+  <%# Mobile dashboard: tasks come first, projects last; a running search stays on top %>
+  <%= render 'shared/page-grid-item', classes: @_is_dashboard && @search.blank? ? 'order-last order-md-first' : '' do %>
 
     <% if @_is_dashboard %>
       <%= render 'shared/page-card',
@@ -22,7 +24,7 @@
         counter: @search.present? ? nil : @projects.length,
         id: "dashboard-search",
         full: true,
-        always_open: true,
+        always_open: @search.present?,
         render_content: 'users/shared/module-search',
         render_content_args: {
           search: @search,
@@ -51,6 +53,7 @@
     <%= render 'shared/page-card',
       title: "Task assegnati",
       full: true,
+      default_open: @_is_dashboard,
       render_content: 'users/shared/module-tasks',
       render_content_args: {
         tasks: @tasks,

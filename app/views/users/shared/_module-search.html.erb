@@ -112,56 +112,6 @@ search_has_results = false
       <% end %>
 
       <% if search.blank? && !search_has_results %>
-
-        <% if (@session_user.policy?('projects_index') || @session_user.policy?('tasks_index') || @session_user.policy?('procedures_index') || @session_user.policy?('credentials_index')) %>
-          <%# Mobile only: from md up the sidebar already shows these sections %>
-          <div class="d-flex d-md-none justify-content-between align-items-center mb-3 pb-3 border-bottom">
-            <h6 class="me-2 mb-0 mt-0 text-muted">Shortcuts</h6>
-            <div class="d-flex justify-content-start align-items-center">
-              <a
-                href="<%= tasks_path %>"
-                class="btn btn-primary me-1"
-                data-turbo-frame="_top"
-                data-controller="tooltip"
-                data-tooltip="Task"
-                <%= policy_guard('tasks_index') %>
-              >
-                <%= nav_icon('tasks') %>
-              </a>
-              <a
-                href="<%= projects_path %>"
-                class="btn btn-primary me-1"
-                data-turbo-frame="_top"
-                data-controller="tooltip"
-                data-tooltip="Progetti"
-                <%= policy_guard('projects_index') %>
-              >
-                <%= nav_icon('projects') %>
-              </a>
-              <a
-                href="<%= procedures_path %>"
-                class="btn btn-primary me-1"
-                data-turbo-frame="_top"
-                data-controller="tooltip"
-                data-tooltip="Board"
-                <%= policy_guard('procedures_index') %>
-              >
-                <%= nav_icon('procedures') %>
-              </a>
-              <a
-                href="<%= credentials_path %>"
-                class="btn btn-primary me-1"
-                data-turbo-frame="_top"
-                data-controller="tooltip"
-                data-tooltip="Credenziali"
-                <%= policy_guard('credentials_index') %>
-              >
-                <%= nav_icon('credentials') %>
-              </a>
-            </div>
-          </div>
-        <% end %>
-
         <%= render 'shared/placeholder', message: 'Nessun progetto attivo' if projects.empty? %>
         <% projects.each do |project| %>
           <div class="mb-3">

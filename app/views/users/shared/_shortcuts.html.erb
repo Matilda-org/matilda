@@ -1,0 +1,20 @@
+<%
+
+# Mobile only: from md up the sidebar already shows these sections
+shortcuts = [
+  { key: 'tasks', label: 'Task', href: tasks_path, policy: 'tasks_index' },
+  { key: 'projects', label: 'Progetti', href: projects_path, policy: 'projects_index' },
+  { key: 'procedures', label: 'Board', href: procedures_path, policy: 'procedures_index' },
+  { key: 'credentials', label: 'Credenziali', href: credentials_path, policy: 'credentials_index' }
+]
+
+%>
+
+<nav class="d-flex d-md-none gap-2 mb-4" aria-label="Shortcuts">
+  <% shortcuts.each do |shortcut| %>
+    <a href="<%= shortcut[:href] %>" class="btn btn-primary flex-fill w-25 px-1 lh-sm" <%= policy_guard(shortcut[:policy]) %>>
+      <%= nav_icon(shortcut[:key]) %>
+      <span class="d-block h-fs-xs text-nowrap mt-1"><%= shortcut[:label] %></span>
+    </a>
+  <% end %>
+</nav>

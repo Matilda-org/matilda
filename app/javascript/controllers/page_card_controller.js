@@ -3,15 +3,15 @@ import { Controller } from '@hotwired/stimulus'
 const STORAGE_PREFIX = 'page-card:'
 
 // On mobile the page cards are collapsible; each card remembers whether it was
-// left open (per page and title), so users don't reopen the same sections at
-// every visit. On desktop they are always open.
+// left open or closed (per page and title), so users don't redo it at every
+// visit; until then it follows defaultOpen. On desktop they are always open.
 export default class extends Controller {
   static targets = [
     'header',
     'content'
   ]
 
-  static values = { key: String }
+  static values = { key: String, defaultOpen: Boolean }
 
   connect() {
     this.isMobile = window.matchMedia('(max-width: 767.98px)').matches
@@ -91,22 +91,19 @@ export default class extends Controller {
   }
 
   // Storage can be unavailable (private mode, blocked site data): the card
-  // simply falls back to closed.
+  // simply falls back to its default state.
   storedOpen() {
     try {
-      return window.localStorage.getItem(this.storageKey) === 'open'
+      const stored = window.localStorage.getItem(this.storageKey)
+      return stored ? stored === 'open' : this.defaultOpenValue
     } catch {
-      return false
+      return this.defaultOpenValue
     }
   }
 
   storeOpen(open) {
     try {
-      if (open) {
-        window.localStorage.setItem(this.storageKey, 'open')
-      } else {
-        window.localStorage.removeItem(this.storageKey)
-      }
+      window.localStorage.setItem(this.storageKey, open ? 'open' : 'closed')
     } catch {}
   }
 

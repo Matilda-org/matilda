@@ -154,6 +154,26 @@ class UsersControllerTest < ActionController::TestCase
     assert_select "#dashboard-search .c-page-card__header .badge", count: 0
   end
 
+  test "mobile dashboard opens the assigned tasks and keeps projects last, a search on top" do
+    get :show, params: { id: @user.id }
+    assert_select ".order-last.order-md-first #dashboard-search .c-page-card__content.d-none[closed]", count: 1
+    assert_select "[data-page-card-default-open-value='true'] .c-page-card__content:not(.d-none):not([closed]) #module-tasks-assigned", count: 1
+    assert_select ".c-page-card__content.d-none[closed] #module-tasks-followed", count: 1
+
+    get :show, params: { id: @user.id, search: "progetto" }
+    assert_select ".order-last #dashboard-search", count: 0
+    assert_select "#dashboard-search .c-page-card__content[always-open]:not(.d-none)", count: 1
+  end
+
+  test "mobile dashboard shortcuts stay outside the cards and follow the policies" do
+    grant_policy("tasks_index")
+
+    get :show, params: { id: @user.id }
+    assert_select ".c-page-card nav[aria-label='Shortcuts']", count: 0
+    assert_select "nav.d-md-none[aria-label='Shortcuts'] a", count: 4
+    assert_select "nav[aria-label='Shortcuts'] a:not([hidden])", count: 1, text: /Task/
+  end
+
   test "header shows the add task shortcut only on the dashboard" do
     grant_policy("users_show", "users_edit", "tasks_create")
     shortcut = "turbo-frame#page-header a.d-md-none[aria-label='Aggiungi task']:not([hidden])"
