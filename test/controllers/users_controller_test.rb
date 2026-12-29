@@ -154,14 +154,17 @@ class UsersControllerTest < ActionController::TestCase
     assert_select "#dashboard-search .c-page-card__header .badge", count: 0
   end
 
-  test "mobile dashboard opens the assigned tasks and keeps projects last, a search on top" do
+  test "dashboard puts the assigned tasks first and projects last, a search on top" do
+    card_titles = -> { css_select(".c-page-card__header").map { |header| header.text.squish[/\A\D+/].strip } }
+
     get :show, params: { id: @user.id }
-    assert_select ".order-last.order-md-first #dashboard-search .c-page-card__content.d-none[closed]", count: 1
+    assert_equal [ "Task assegnati", "Task seguiti", "Progetti attivi" ], card_titles.call
+    assert_select "#dashboard-search .c-page-card__content.d-none[closed]", count: 1
     assert_select "[data-page-card-default-open-value='true'] .c-page-card__content:not(.d-none):not([closed]) #module-tasks-assigned", count: 1
     assert_select ".c-page-card__content.d-none[closed] #module-tasks-followed", count: 1
 
     get :show, params: { id: @user.id, search: "progetto" }
-    assert_select ".order-last #dashboard-search", count: 0
+    assert_equal [ "Ricerca", "Task assegnati", "Task seguiti" ], card_titles.call
     assert_select "#dashboard-search .c-page-card__content[always-open]:not(.d-none)", count: 1
   end
 

@@ -15,8 +15,10 @@
 
 <%= render 'shared/page-grid' do %>
 
-  <%# Mobile dashboard: tasks come first, projects last; a running search stays on top %>
-  <%= render 'shared/page-grid-item', classes: @_is_dashboard && @search.blank? ? 'order-last order-md-first' : '' do %>
+  <%# Dashboard: tasks come first, projects last; a running search stays on top %>
+  <% projects_last = @_is_dashboard && @search.blank? %>
+  <% projects_card = capture do %>
+  <%= render 'shared/page-grid-item' do %>
 
     <% if @_is_dashboard %>
       <%= render 'shared/page-card',
@@ -47,6 +49,9 @@
     <% end %>
 
   <% end %>
+  <% end %>
+
+  <%= projects_card unless projects_last %>
 
   <%= render 'shared/page-grid-item' do %>
 
@@ -78,5 +83,7 @@
     %>
 
   <% end %>
+
+  <%= projects_card if projects_last %>
 
 <% end %>

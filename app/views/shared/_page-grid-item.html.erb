@@ -8,12 +8,11 @@ size_xl = {
 }[size]
 
 policy ||= nil
-classes ||= ''
 
 %>
 
 <div
-  class="col col-12 col-sm-12 col-md-12 col-lg-6 col-xl-<%= size_xl %> mb-4 d-flex flex-column <%= classes %>"
+  class="col col-12 col-sm-12 col-md-12 col-lg-6 col-xl-<%= size_xl %> mb-4 d-flex flex-column"
   <% if policy %>
     <%= policy_guard(policy) %>
   <% end %>
