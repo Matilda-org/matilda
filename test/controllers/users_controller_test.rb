@@ -133,6 +133,14 @@ class UsersControllerTest < ActionController::TestCase
     assert_select "turbo-frame#module-tasks-followed"
   end
 
+  test "dashboard search field is hidden on mobile unless a search is running" do
+    get :show, params: { id: @user.id }
+    assert_select "turbo-frame#module-search .c-sticky-toolbar.d-none.d-md-block input[name='search']", count: 1
+
+    get :show, params: { id: @user.id, search: "progetto" }
+    assert_select "turbo-frame#module-search .c-sticky-toolbar:not(.d-none) input[name='search'][value='progetto']", count: 1
+  end
+
   test "header shows the add task shortcut only on the dashboard" do
     grant_policy("users_show", "users_edit", "tasks_create")
     shortcut = "turbo-frame#page-header a.d-md-none[aria-label='Aggiungi task']:not([hidden])"
