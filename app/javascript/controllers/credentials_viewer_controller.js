@@ -1,48 +1,14 @@
-import { Controller } from '@hotwired/stimulus'
+import CredentialsUnlockController from 'libs/credentials_unlock_controller'
 import { decrypt } from 'libs/crypter'
-import { storedCryptPassword, unlockCryptPassword } from 'libs/crypt_password'
 
-export default class extends Controller {
+export default class extends CredentialsUnlockController {
   static targets = [
     'content',
     'input',
-    'unlock',
-    'unlockPassword',
-    'unlockError',
     'password',
     'passwordToggle',
     'copyNotice'
   ]
-
-  static values = {
-    phrase: { type: String, default: '' }
-  }
-
-  connect () {
-    const cryptPassword = storedCryptPassword(this.phraseValue)
-    if (cryptPassword) {
-      this.reveal(cryptPassword)
-    } else {
-      this.unlockTarget.hidden = false
-      this.unlockPasswordTarget.focus()
-    }
-  }
-
-  unlock (e) {
-    e.preventDefault()
-
-    const cryptPassword = unlockCryptPassword(this.phraseValue, this.unlockPasswordTarget.value)
-    if (!cryptPassword) {
-      this.unlockErrorTarget.textContent = 'Password non valida, riprova.'
-      this.unlockPasswordTarget.setAttribute('aria-invalid', 'true')
-      this.unlockPasswordTarget.select()
-      return
-    }
-
-    this.unlockTarget.hidden = true
-    this.unlockPasswordTarget.value = ''
-    this.reveal(cryptPassword)
-  }
 
   reveal (cryptPassword) {
     this.inputTargets.forEach((target) => {
