@@ -114,7 +114,8 @@ search_has_results = false
       <% if search.blank? && !search_has_results %>
 
         <% if (@session_user.policy?('projects_index') || @session_user.policy?('tasks_index') || @session_user.policy?('procedures_index') || @session_user.policy?('credentials_index')) %>
-          <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+          <%# Mobile only: from md up the sidebar already shows these sections %>
+          <div class="d-flex d-md-none justify-content-between align-items-center mb-3 pb-3 border-bottom">
             <h6 class="me-2 mb-0 mt-0 text-muted">Shortcuts</h6>
             <div class="d-flex justify-content-start align-items-center">
               <a
