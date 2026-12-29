@@ -56,6 +56,14 @@ sections = [
       </section>
     <% end %>
   <% else %>
-    <%= render 'shared/placeholder' %>
+    <% if params[:tasks_project_id].present? && type == 'assigned' %>
+      <%= render 'shared/placeholder', icon: 'check2-circle', message: 'Nessun task per questo progetto' %>
+    <% elsif type == 'assigned' %>
+      <%= render 'shared/placeholder', icon: 'check2-circle', message: 'Nessun task da completare',
+        text: ('Qui trovi i task assegnati a te, divisi per scadenza.' if @_is_dashboard) %>
+    <% else %>
+      <%= render 'shared/placeholder', icon: 'eye', message: 'Nessun task seguito',
+        text: ('Per seguire un task aggiungi il tuo nome in “Follower”, quando lo crei o lo modifichi.' if @_is_dashboard) %>
+    <% end %>
   <% end %>
 <% end %>

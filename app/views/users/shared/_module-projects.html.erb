@@ -7,7 +7,8 @@
     </div>
   <% end %>
 <% else %>
-  <%= render 'shared/placeholder' %>
+  <%= render 'shared/placeholder', icon: 'file-earmark-text', message: 'Nessun progetto attivo',
+    text: ('Qui trovi i progetti di cui sei membro.' if @_is_dashboard) %>
 <% end %>
 
 <% end %>

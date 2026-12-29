@@ -1,6 +1,7 @@
 <%
 
 message ||= 'Nessun elemento da visualizzare'
+text ||= nil # what belongs here and how to add it
 icon ||= 'book'
 cta_label ||= nil
 cta_href ||= nil
@@ -12,6 +13,9 @@ cta_turbo_frame ||= 'action'
 <div class="text-center text-muted pt-5 pb-5">
   <div class="fs-1 mb-3"><i class="bi bi-<%= icon %>"></i></div>
   <h3 class="fs-5"><%= message %></h3>
+  <% if text.present? %>
+    <p class="small mb-0"><%= text %></p>
+  <% end %>
 
   <% if cta_label.present? && cta_href.present? %>
     <a

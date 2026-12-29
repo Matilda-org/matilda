@@ -144,6 +144,25 @@ class UsersControllerTest < ActionController::TestCase
     assert_select ".c-page-card__content.d-none[closed] #module-tasks-followed", count: 1
   end
 
+  test "empty dashboard cards say what belongs there, only to their owner" do
+    Task.update_all(completed: true)
+    Projects::Member.delete_all
+
+    get :show, params: { id: @user.id }
+    assert_select "#module-tasks-assigned h3", text: "Nessun task da completare"
+    assert_select "#module-tasks-followed h3", text: "Nessun task seguito"
+    assert_select "#module-tasks-followed p", text: /Follower/
+    assert_select "#module-projects h3", text: "Nessun progetto attivo"
+
+    get :show, params: { id: @user.id, tasks_project_id: projects(:one).id }
+    assert_select "#module-tasks-assigned h3", text: "Nessun task per questo progetto"
+
+    grant_policy("users_show")
+    get :show, params: { id: users(:two).id }
+    assert_select "#module-tasks-followed h3", text: "Nessun task seguito"
+    assert_select "#module-tasks-followed p", count: 0
+  end
+
   test "mobile dashboard shortcuts stay outside the cards and follow the policies" do
     grant_policy("tasks_index")
 
