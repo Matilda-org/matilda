@@ -13,6 +13,10 @@ class ActiveSupport::TestCase
   # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
   fixtures :all
 
+  # The database rolls back after each test, the in-memory cache does not: without
+  # this a value cached by one test (e.g. a user name) shows up in the next ones
+  setup { Rails.cache.clear }
+
   # # Open SimpleCov coverage report after tests are run
   # Minitest.after_run do
   #   begin
