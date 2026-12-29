@@ -9,6 +9,24 @@ class ProjectsControllerTest < ActionController::TestCase
     setup_controller_test
   end
 
+  test "empty board modules say what belongs there" do
+    grant_policy("projects_show")
+    project = projects(:one)
+
+    get :show, params: { id: project.id }
+    assert_select "#module-procedures h3", text: "Nessuna board di progetto"
+    assert_select "#module-procedures-items h3", text: "Nessuna board aziendale"
+
+    board = project.procedures.create!(name: "Vuota", resources_type: "tasks", project_primary: true)
+    status = board.procedures_statuses.create!(title: "Da fare", order: 1)
+
+    get :show, params: { id: project.id }
+    assert_select "#module-procedure-#{board.id} h3", text: "Nessun task da completare"
+
+    get :show, params: { id: project.id, tasks_status_id: status.id }
+    assert_select "#module-procedure-#{board.id} h3", text: "Nessun task da completare in questa colonna"
+  end
+
   test "actions" do
     grant_policy("projects_show")
     project = projects(:one)

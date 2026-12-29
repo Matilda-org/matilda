@@ -29,25 +29,33 @@
       <%= render 'shared/page-index',
         query: @procedure_items,
         render_item: 'tools/projects_tasks_tracking/card-procedure-item',
-        render_item_param: :procedure_item
+        render_item_param: :procedure_item,
+        empty_message: 'Nessun tempo registrato in questo periodo',
+        empty_icon: 'clock-history'
       %>
     <% elsif @project && @procedure %>
       <%= render 'shared/page-index',
         query: @procedure_statuses,
         render_item: 'tools/projects_tasks_tracking/card-procedure-status',
-        render_item_param: :procedure_status
+        render_item_param: :procedure_status,
+        empty_message: 'Nessuna colonna in questa board',
+        empty_icon: 'kanban'
       %>
     <% elsif @project %>
       <%= render 'shared/page-index',
         query: @project_procedures,
         render_item: 'tools/projects_tasks_tracking/card-procedure',
-        render_item_param: :procedure
+        render_item_param: :procedure,
+        empty_message: 'Nessuna board in questo progetto',
+        empty_icon: 'kanban'
       %>
     <% else %>
       <%= render 'shared/page-index',
         query: @projects,
         render_item: 'tools/projects_tasks_tracking/card-project',
-        render_item_param: :project
+        render_item_param: :project,
+        empty_message: 'Nessun tempo registrato in questo periodo',
+        empty_icon: 'clock-history'
       %>
     <% end %>
 

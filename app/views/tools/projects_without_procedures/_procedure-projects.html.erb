@@ -16,5 +16,8 @@ projects = Project.not_archived.where.not(id: projects_ok).order(name: :asc)
     </div>
   <% end %>
 <% else %>
-  <%= render 'shared/placeholder' %>
+  <%= render 'shared/placeholder',
+    message: 'Nessun progetto mancante',
+    text: 'Tutti i progetti attivi sono in questa board.',
+    icon: 'check2-circle' %>
 <% end %>

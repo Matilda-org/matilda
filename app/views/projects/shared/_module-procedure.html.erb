@@ -36,7 +36,9 @@ turbo_frame_key = "module-procedure-#{procedure.id}"
 
   <div class="mt-3">
     <% if tasks.length.zero? %>
-      <%= render 'shared/placeholder' %>
+      <%= render 'shared/placeholder',
+        message: params[:tasks_status_id].present? ? 'Nessun task da completare in questa colonna' : 'Nessun task da completare',
+        icon: 'check2-circle' %>
     <% else %>
       <% tasks.each do |task| %>
         <div class="mb-3">

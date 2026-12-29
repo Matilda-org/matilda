@@ -5,5 +5,8 @@
     </div>
   <% end %>
 <% else %>
-  <%= render 'shared/placeholder' %>
+  <%= render 'shared/placeholder',
+    message: 'Nessuna board di progetto',
+    text: 'Una board organizza in colonne i task del progetto.',
+    icon: 'kanban' %>
 <% end %>
