@@ -1,6 +1,5 @@
 class Task < ApplicationRecord
   include ActionView::Helpers::DateHelper
-  include ActionView::RecordIdentifier
   include Cachable
   include AlghoritmicOrderable
 
@@ -180,13 +179,6 @@ class Task < ApplicationRecord
   end
   after_destroy_commit do
     TasksRepeatManagerJob.perform_now
-  end
-
-  # turbo stream updates
-  after_save_commit do
-    if user_id
-      broadcast_replace_to dom_id(user), target: dom_id(user, "stats"), partial: "users/stats", locals: { user: user }
-    end
   end
 
   # notifications

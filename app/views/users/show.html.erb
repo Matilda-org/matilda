@@ -9,8 +9,6 @@
 %>
 
 <% if @_is_dashboard %>
-  <%= turbo_stream_from dom_id(@user) %>
-  <%= render 'users/stats', user: @user %>
   <%= render 'users/shared/shortcuts' %>
 <% end %>
 
