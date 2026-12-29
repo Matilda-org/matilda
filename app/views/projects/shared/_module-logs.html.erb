@@ -54,7 +54,5 @@ project ||= Project.new
 <% else %>
   <%= render 'shared/placeholder',
     message: 'Nessuna nota',
-    icon: 'journal-text',
-    cta_label: 'Aggiungi nota',
-    cta_href: projects_actions_path(type: 'add-log', id: project.id) %>
+    icon: 'journal-text' %>
 <% end %>

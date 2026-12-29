@@ -9,13 +9,17 @@ class ProjectsControllerTest < ActionController::TestCase
     setup_controller_test
   end
 
-  test "empty board modules say what belongs there" do
+  test "empty modules say what belongs there, with one button to add" do
     grant_policy("projects_show")
     project = projects(:one)
 
     get :show, params: { id: project.id }
     assert_select "#module-procedures h3", text: "Nessuna board di progetto"
     assert_select "#module-procedures-items h3", text: "Nessuna board aziendale"
+    # Adding is up to the footer button alone
+    %w[add-log add-member add-attachment].each do |type|
+      assert_select "a[href='#{projects_actions_path(type: type, id: project.id)}']", count: 1
+    end
 
     board = project.procedures.create!(name: "Vuota", resources_type: "tasks", project_primary: true)
     status = board.procedures_statuses.create!(title: "Da fare", order: 1)

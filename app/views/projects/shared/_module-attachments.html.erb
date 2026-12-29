@@ -43,7 +43,5 @@ project ||= Project.new
 <% else %>
   <%= render 'shared/placeholder',
     message: 'Nessun allegato',
-    icon: 'paperclip',
-    cta_label: 'Aggiungi allegato',
-    cta_href: projects_actions_path(type: 'add-attachment', id: project.id) %>
+    icon: 'paperclip' %>
 <% end %>

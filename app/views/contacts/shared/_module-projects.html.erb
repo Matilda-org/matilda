@@ -40,7 +40,5 @@ contact ||= Contact.new
 <% else %>
   <%= render 'shared/placeholder',
     message: 'Nessun progetto collegato',
-    icon: 'file-earmark-text',
-    cta_label: 'Collega progetto',
-    cta_href: contacts_actions_path(type: 'link-project', id: contact.id) %>
+    icon: 'file-earmark-text' %>
 <% end %>

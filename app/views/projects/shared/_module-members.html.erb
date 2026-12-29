@@ -31,7 +31,5 @@ project ||= Project.new
 <% else %>
   <%= render 'shared/placeholder',
     message: 'Nessun partecipante',
-    icon: 'people',
-    cta_label: 'Aggiungi partecipante',
-    cta_href: projects_actions_path(type: 'add-member', id: project.id) %>
+    icon: 'people' %>
 <% end %>
