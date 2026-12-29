@@ -3,9 +3,9 @@ import "bootstrap"
 import "trix"
 import "@rails/actiontext"
 import "controllers"
-import { confirmDialog } from "libs/confirm_dialog"
+import { turboConfirm } from "libs/confirm_dialog"
 
-Turbo.config.forms.confirm = confirmDialog
+Turbo.config.forms.confirm = turboConfirm
 
 window.env = document.querySelector("meta[name='env']")?.content
 window.process = { env: { NODE_ENV: window.env } }

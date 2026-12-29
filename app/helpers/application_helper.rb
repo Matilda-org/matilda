@@ -18,6 +18,13 @@ module ApplicationHelper
       attributes: %w[href title]
     )
   end
+
+  # Value for data-turbo-confirm: the question and how to name the button that goes
+  # ahead (libs/confirm_dialog.js). JSON, as Turbo hands over only this attribute.
+  def turbo_confirm(message, label:, danger: false)
+    { message: message, confirmLabel: label, danger: danger }.to_json
+  end
+
   # Hides markup the session user has no policy for. Rendered server side so
   # nothing flickers in after page load; the controllers still enforce the policy.
   def policy_guard(policy)

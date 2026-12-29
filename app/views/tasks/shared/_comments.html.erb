@@ -82,7 +82,7 @@ long_comment_chars = 700
                       href="<%= tasks_destroy_comment_action_path(task, comment) %>"
                       data-turbo-frame="_self"
                       data-turbo-method="post"
-                      data-turbo-confirm="Vuoi eliminare questo commento?"
+                      data-turbo-confirm="<%= turbo_confirm('Vuoi eliminare questo commento?', label: 'Elimina', danger: true) %>"
                       class="c-comment__delete btn btn-sm btn-link text-danger p-0 ms-auto ps-2"
                       data-controller="tooltip"
                       data-tooltip="Elimina commento"

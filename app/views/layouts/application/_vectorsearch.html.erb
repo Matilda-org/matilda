@@ -19,7 +19,7 @@
             <button type="button" class="btn btn-outline-light rounded btn-sm d-none d-md-inline-flex" data-vectorsearch-target="expandButton" data-action="click->vectorsearch#toggleExpand" aria-label="Espandi pannello" aria-pressed="false" title="Espandi pannello">
               <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
             </button>
-            <%= link_to vectorsearch_clear_messages_path, data: { turbo_method: :post, turbo_confirm: 'Cancellare tutta la conversazione?', turbo_frame: "vectorsearch_#{@session_user_id}_chat" }, class: 'btn btn-outline-light rounded btn-sm', aria: { label: 'Cancella conversazione' }, title: 'Cancella conversazione' do %>
+            <%= link_to vectorsearch_clear_messages_path, data: { turbo_method: :post, turbo_confirm: turbo_confirm('Cancellare tutta la conversazione?', label: 'Cancella', danger: true), turbo_frame: "vectorsearch_#{@session_user_id}_chat" }, class: 'btn btn-outline-light rounded btn-sm', aria: { label: 'Cancella conversazione' }, title: 'Cancella conversazione' do %>
               <i class="bi bi-trash" aria-hidden="true"></i>
             <% end %>
             <button type="button" class="btn btn-outline-light rounded btn-sm" data-action="click->vectorsearch#close" aria-label="Chiudi assistente virtuale" title="Chiudi (Esc)">

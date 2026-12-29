@@ -119,7 +119,12 @@ export default class extends Controller {
     if (this.asking) return
 
     this.asking = true
-    const discard = await confirmDialog('Chiudere senza salvare? Le modifiche andranno perse.')
+    const discard = await confirmDialog({
+      message: 'Chiudere senza salvare? Le modifiche andranno perse.',
+      confirmLabel: 'Chiudi senza salvare',
+      cancelLabel: 'Continua a scrivere',
+      danger: true
+    })
     this.asking = false
     if (discard) this.dirty = false
 
