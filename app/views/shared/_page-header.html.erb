@@ -1,6 +1,8 @@
 <%
 
 title ||= 'Title'
+# Browser tab title, when the page one is not enough on its own
+tab_title ||= title
 subtitle ||= nil
 subtitle_classes ||= ''
 # Path of the logical parent page (eg. project for a task): never the referer,
@@ -14,7 +16,7 @@ image_alt ||= nil
 %>
 
 <%= turbo_frame_tag "page-header" do %>
-  <div class="mb-4 c-page-header">
+  <div class="mb-4 c-page-header" <%= tag.attributes("data-page-title": plain_text(tab_title)) %>>
     <div class="row justify-content-between align-items-center flex-nowrap pt-3">
       <div class="col d-flex align-items-center h-text-oneline">
         <% if back %>

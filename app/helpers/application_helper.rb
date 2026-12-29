@@ -64,6 +64,15 @@ module ApplicationHelper
     text.html_safe? ? strip_tags(text) : text.to_s
   end
 
+  # Browser tab title: the one of the page header, read from the page body because
+  # with a cached action nothing else about the record reaches the layout
+  def page_title
+    title = content_for(:layout).to_s[/data-page-title="([^"]*)"/, 1]
+    return nav_title(@_navbar) if @_nav_title || title.blank?
+
+    "#{CGI.unescapeHTML(title)} - Matilda"
+  end
+
   def nav_title(key)
     return @_nav_title if @_nav_title
 
