@@ -188,6 +188,27 @@
   }
 }
 
+// Main link of a card: same arrow as the page header subtitle links. The arrow is
+// ::before moved last, because .stretched-link uses ::after for the overlay
+.c-card .card-link.stretched-link {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: none;
+
+  &::before {
+    content: "→";
+    order: 1;
+    margin-left: 6px;
+    transition: transform 0.2s ease-in-out;
+  }
+}
+
+.c-card:hover .card-link.stretched-link::before,
+.c-card .card-link.stretched-link:focus-visible::before {
+  transform: translateX(4px);
+}
+
 // Truncate by lines, not by characters: the text adapts to the card width
 .c-card__description--clamp > div {
   display: -webkit-box;
