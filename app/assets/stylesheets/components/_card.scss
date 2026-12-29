@@ -13,8 +13,9 @@
     transform: translateY(-3px);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08), 0 14px 36px rgba(0, 0, 0, 0.10);
   }
+  // Opaque: the page background must not wash out the card
   &.bg-white {
-    --bs-bg-opacity: 0.7;
+    --bs-bg-opacity: 1;
   }
 
   // Whole-card click: "Visualizza" carries .stretched-link to cover the card.
