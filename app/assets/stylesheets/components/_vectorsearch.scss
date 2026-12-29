@@ -26,11 +26,13 @@
 
 .vectorsearch__opener {
   position: fixed;
-  bottom: var(--app-bottom-offset);
-  right: var(--app-bottom-offset);
+  // Tucked in the corner, off the shared bottom line: it must not cover the
+  // buttons at the foot of the cards
+  bottom: 8px;
+  right: 8px;
   z-index: 100;
-  width: var(--app-floating-control-size);
-  height: var(--app-floating-control-size);
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background-color: var(--bs-primary);
   color: var(--bs-light);
