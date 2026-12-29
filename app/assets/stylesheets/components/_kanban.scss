@@ -100,6 +100,41 @@
   z-index: 2;
 }
 
+// Cards with a project strip host the menu and the drag handle inside it, instead
+// of on an empty row above; the others (no project) keep the row
+.c-kanban__item:has(.c-card__project) {
+  .c-kanban__item-actions {
+    position: absolute;
+    // The list-group-item padding: the row lands exactly on the strip
+    top: $list-group-item-padding-y;
+    right: $list-group-item-padding-x;
+    height: 37px;
+    margin: 0 !important;
+    padding-right: 4px;
+    align-items: center !important;
+
+    .btn {
+      --bs-btn-color: var(--bs-white);
+      --bs-btn-border-color: transparent;
+      --bs-btn-hover-color: var(--bs-white);
+      --bs-btn-hover-bg: rgba(var(--bs-white-rgb), 0.2);
+      --bs-btn-hover-border-color: transparent;
+      --bs-btn-active-color: var(--bs-white);
+      --bs-btn-active-bg: rgba(var(--bs-white-rgb), 0.3);
+      --bs-btn-active-border-color: transparent;
+    }
+  }
+
+  // The project name truncates before the controls
+  .c-card__project {
+    padding-right: 44px;
+  }
+
+  &:has(.c-kanban__item-actions .dropdown) .c-card__project {
+    padding-right: 80px;
+  }
+}
+
 .c-kanban__item-card {
   position: relative;
   z-index: 1;
