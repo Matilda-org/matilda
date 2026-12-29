@@ -2,6 +2,7 @@
 
 title ||= 'Title'
 subtitle ||= nil
+subtitle_classes ||= ''
 # Path of the logical parent page (eg. project for a task): never the referer,
 # which after a redirect or a new tab points nowhere useful
 back ||= false
@@ -20,7 +21,7 @@ image_alt ||= nil
           <a
             href="<%= back.is_a?(String) ? back : root_path %>"
             data-turbo-frame="_top"
-            class="me-3 fs-5 text-primary"
+            class="c-page-header__icon me-3 fs-5 text-primary text-decoration-none"
             aria-label="Torna indietro"
             data-controller="tooltip"
             data-tooltip="Torna indietro"
@@ -28,7 +29,7 @@ image_alt ||= nil
             <i class="bi bi-arrow-left-circle-fill"></i>
           </a>
         <% else %>
-          <div class="me-3 fs-5">
+          <div class="c-page-header__icon me-3 fs-5">
             <%= nav_icon(@_navbar) %>
           </div>
         <% end %>
@@ -42,7 +43,7 @@ image_alt ||= nil
         <div class="c-page-header__intestation">
           <h1 class="c-page-header__title fs-3 mb-0 h-text-oneline"><%= title %></h1>
           <% if subtitle %>
-            <p class="c-page-header__subtitle text-muted h-text-oneline" style="position: relative;"><%= subtitle %></p>
+            <div class="c-page-header__subtitle text-muted h-text-oneline <%= subtitle_classes %>" style="position: relative;"><%= subtitle %></div>
           <% end %>
         </div>
       </div>

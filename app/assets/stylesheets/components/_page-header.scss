@@ -10,6 +10,12 @@
   }
 }
 
+// Flex down to the glyph: inline, it sits on the text baseline, below the center
+.c-page-header__icon,
+.c-page-header__icon .bi {
+  display: flex;
+}
+
 .c-page-header__intestation {
   display: flex;
   align-items: center;
@@ -20,12 +26,6 @@
     align-items: flex-start;
     gap: 0.25rem;
   }
-
-  // A block inside the subtitle <p> (year progress) makes the parser leave an
-  // empty paragraph behind, which pushed the title off center
-  > p:empty {
-    display: none;
-  }
 }
 
 .c-page-header__title, .c-page-header__subtitle {
@@ -34,7 +34,7 @@
   }
 }
 
-// A <p>, not a heading: carries the heading weight and line height it had as an <h2>
+// A <div>, not a heading: carries the heading weight and line height it had as an <h2>
 .c-page-header__subtitle {
   font-weight: $headings-font-weight;
   line-height: $headings-line-height;
