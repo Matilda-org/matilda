@@ -2,7 +2,7 @@
 
 <div class="d-flex justify-content-center align-items-center">
   <span
-    class="badge bg-<%= @user.daily_tasks_tracks_time_spent.positive? ? 'primary' : 'secondary' %> me-2 px-3 py-2"
+    class="badge bg-<%= @user.daily_tasks_tracks_time_spent.positive? ? 'primary' : 'secondary' %> me-2 px-3 py-2 d-none d-md-inline-block"
     data-controller="tooltip"
     data-tooltip="Tempo tracciato oggi"
   >
@@ -31,6 +31,14 @@
         <div class="dropdown-item d-flex justify-content-between align-items-center">
           <span>ID utente:</span>
           <b><%= @user.id %></b>
+        </div>
+      </li>
+
+      <%# On mobile the badge would leave no room for the page title %>
+      <li class="d-md-none">
+        <div class="dropdown-item d-flex justify-content-between align-items-center">
+          <span>Tempo tracciato oggi:</span>
+          <b class="ms-3"><%= track_time(@user.daily_tasks_tracks_time_spent) %></b>
         </div>
       </li>
 

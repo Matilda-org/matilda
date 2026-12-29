@@ -20,6 +20,12 @@
     align-items: flex-start;
     gap: 0.25rem;
   }
+
+  // A block inside the subtitle <p> (year progress) makes the parser leave an
+  // empty paragraph behind, which pushed the title off center
+  > p:empty {
+    display: none;
+  }
 }
 
 .c-page-header__title, .c-page-header__subtitle {
