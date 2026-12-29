@@ -50,9 +50,19 @@ export default class extends Controller {
 
   closeModal(e) {
     this.modal.hide()
-    // The hide was vetoed (unsaved changes kept, see action-loader): leave the frame alone
+    // The hide was vetoed (unsaved changes, see action-loader): leave the frame
+    // alone, and repeat the whole click only if the user discards them
     if (this.modal._isShown) {
       e?.preventDefault()
+      const control = e?.currentTarget
+      if (!control) return
+
+      this.modalDOM.addEventListener('action:discard-answer', (answer) => {
+        if (!answer.detail.discard) return
+
+        answer.preventDefault()
+        control.click()
+      }, { once: true })
       return
     }
 

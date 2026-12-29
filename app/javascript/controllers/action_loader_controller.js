@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
+import { confirmDialog } from 'libs/confirm_dialog'
 
 /**
  * action-loader
@@ -99,8 +100,9 @@ export default class extends Controller {
   }
 
   onHide(event) {
-    if (this.dirty && !window.confirm('Chiudere senza salvare? Le modifiche andranno perse.')) {
+    if (this.dirty) {
       event.preventDefault()
+      this.askToDiscard()
       return
     }
 
@@ -109,6 +111,20 @@ export default class extends Controller {
 
     url.searchParams.delete('modal')
     window.history.replaceState(window.history.state, '', url)
+  }
+
+  // The dialog is async, so the hide is vetoed first and repeated on confirm: by
+  // the control that asked for it (see action#closeModal), or here for Esc
+  async askToDiscard() {
+    if (this.asking) return
+
+    this.asking = true
+    const discard = await confirmDialog('Chiudere senza salvare? Le modifiche andranno perse.')
+    this.asking = false
+    if (discard) this.dirty = false
+
+    const answer = new CustomEvent('action:discard-answer', { detail: { discard }, cancelable: true })
+    if (this.element.dispatchEvent(answer) && discard) this.modal.hide()
   }
 
   onHidden() {
