@@ -122,8 +122,10 @@ body {
   align-items: center;
   color: var(--bs-white);
 
+  // The gap belongs to the label: no label, no gap
   span {
     display: none;
+    margin-left: 10px;
 
     @media (min-width: $breakpoint-brand-label) {
       display: inline-block;
@@ -134,21 +136,23 @@ body {
 .navbar .navbar-brand svg {
   width: 30px;
   height: 30px;
-  margin-right: 10px;
 }
 
 .navbar .navbar-brand img {
   width: auto;
   height: 30px;
-  margin-right: 10px;
 }
 
-// Logo only: no gap, the running tracker needs the room at 360px
 @include media-breakpoint-down(md) {
-  .navbar .navbar-brand,
-  .navbar .navbar-brand svg,
-  .navbar .navbar-brand img {
+  .navbar .navbar-brand {
     margin-right: 0;
+  }
+}
+
+// The running tracker takes the room of the label
+@include media-breakpoint-down(lg) {
+  .navbar:has(.c-tasks-tracker) .navbar-brand span {
+    display: none;
   }
 }
 
@@ -171,6 +175,7 @@ body {
 // Same look as the icons beside it: with the links on desktop, with the search
 // icon on mobile, where it stays out of the collapsed menu
 .navbar .c-navbar-assistant {
+  margin-right: 2px;
   padding: 3px 10px;
   font-size: 14px;
   border: solid 2px transparent;
@@ -180,7 +185,7 @@ body {
     background-color: rgba(var(--bs-white-rgb), 0.15);
   }
 
-  // Tight for the same reason
+  // Tight: the running tracker needs the room at 360px
   @include media-breakpoint-down(md) {
     padding: 0.375rem 0.5rem;
     font-size: 1.25rem;

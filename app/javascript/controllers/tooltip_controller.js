@@ -10,6 +10,8 @@ export default class extends Controller {
     this.tooltip = new bootstrap.Tooltip(this.element, {
       title: this.element.dataset.tooltip,
       html: true,
+      // The navbar is fixed to the top edge: no room above
+      placement: this.element.closest('.navbar') ? 'bottom' : 'top',
     })
   }
 
