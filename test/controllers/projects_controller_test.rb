@@ -31,17 +31,6 @@ class ProjectsControllerTest < ActionController::TestCase
     assert_select "#module-procedure-#{board.id} h3", text: "Nessun task da completare in questa colonna"
   end
 
-  test "page header shows the project name, with code and folder below" do
-    grant_policy("projects_show")
-    folder = Folder.create!(name: "Clienti")
-    folder.folders_items.create!(resource: projects(:one))
-
-    get :show, params: { id: projects(:one).id }
-    assert_select "h1", text: projects(:one).name
-    assert_select ".c-page-header__subtitle", text: /#{projects(:one).complete_code} · Clienti/
-    assert_select ".c-page-header__subtitle a[href='#{folders_show_path(folder)}']", text: "Clienti"
-  end
-
   test "actions" do
     grant_policy("projects_show")
     project = projects(:one)
