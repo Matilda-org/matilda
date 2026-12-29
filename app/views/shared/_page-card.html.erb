@@ -2,6 +2,7 @@
 
 title ||= 'Title'
 counter ||= nil
+counter_id ||= nil # stream target, when the content reloads on its own and changes the count
 nav_icon_key ||= nil
 render_content ||= nil
 render_content_args ||= {}
@@ -37,7 +38,7 @@ collapsed = !always_open && !default_open
         <%= nav_icon(nav_icon_key, 'text-white') %>
       <% end %>
       <% if counter.present? %>
-        <span class="badge rounded-pill text-primary <%= counter.positive? ? 'bg-white' : 'bg-light' %>">
+        <span <%= tag.attributes(id: counter_id) %> class="badge rounded-pill text-primary <%= counter.positive? ? 'bg-white' : 'bg-light' %>">
           <%= counter %>
         </span>
       <% end %>

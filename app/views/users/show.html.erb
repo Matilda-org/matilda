@@ -57,6 +57,8 @@
 
     <%= render 'shared/page-card',
       title: "Task assegnati",
+      counter: @tasks.length,
+      counter_id: "module-tasks-assigned-counter",
       full: true,
       default_open: @_is_dashboard,
       render_content: 'users/shared/module-tasks',
@@ -73,6 +75,8 @@
 
     <%= render 'shared/page-card',
       title: "Task seguiti",
+      counter: @tasks_followed.length,
+      counter_id: "module-tasks-followed-counter",
       full: true,
       render_content: 'users/shared/module-tasks',
       render_content_args: {

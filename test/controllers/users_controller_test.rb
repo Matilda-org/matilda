@@ -177,6 +177,14 @@ class UsersControllerTest < ActionController::TestCase
     assert_select "nav[aria-label='Shortcuts'] a:not([hidden])", count: 1, text: /Task/
   end
 
+  test "task cards count in the header and every frame reload updates the counter" do
+    get :show, params: { id: @user.id }
+    count = @user.tasks.not_completed.count
+    assert_select ".c-page-card__header #module-tasks-assigned-counter", text: count.to_s
+    assert_select ".c-page-card__header #module-tasks-followed-counter", count: 1
+    assert_select "turbo-frame#module-tasks-assigned > turbo-stream[action='update'][target='module-tasks-assigned-counter']", count: 1
+  end
+
   test "header shows the add task shortcut only on the dashboard" do
     grant_policy("users_show", "users_edit", "tasks_create")
     shortcut = "turbo-frame#page-header a.d-md-none[aria-label='Aggiungi task']:not([hidden])"
