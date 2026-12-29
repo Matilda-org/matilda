@@ -19,7 +19,7 @@ badge_type = 'primary' if badge_type.blank?
   data-controller="tooltip"
   data-tooltip="<%= percentage_budget_used %>% del budget utilizzato"
 >
-  <div class="progress-bar progress-bar-striped bg-<%= percentage_budget_used_bg %>" style="width: <%= percentage_budget_used %>%"></div>
+  <div class="progress-bar rounded-pill bg-<%= percentage_budget_used_bg %>" style="width: <%= percentage_budget_used %>%"></div>
 </div>
 <% end %>
 
