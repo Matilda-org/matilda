@@ -20,6 +20,7 @@ Rails.application.routes.draw do
 
   # Search (navbar palette)
   get "search", to: "search#index", as: "search"
+  get "search/results", to: "search#results", as: "search_results"
 
   # User
   get "users", to: "users#index", as: "users"

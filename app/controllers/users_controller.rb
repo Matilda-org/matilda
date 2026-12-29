@@ -28,15 +28,6 @@ class UsersController < ApplicationController
     @tasks = @tasks.where(project_id: params[:tasks_project_id]) if params[:tasks_project_id].present?
     @tasks_projects = Project.joins(:tasks).where(tasks: { user_id: @user.id, completed: false }).includes(folders_item: :folder).select("projects.*, COUNT(tasks.id) AS _total_tasks").group("projects.id").sort_by { |p| p._total_tasks }.reverse
     @tasks_followed = Task.joins(:tasks_followers).where(tasks_followers: { user_id: @user.id }).not_completed.includes(:tasks_checks).order(deadline: :asc, alghoritmic_order: :asc, title: :asc)
-
-    # manage search
-    global_search = GlobalSearch.new(params[:search], user: @session_user,
-      projects: query_projects_for_policy, tasks: query_tasks_for_policy, procedures: query_procedures_for_policy)
-    if global_search.valid?
-      @search = global_search.search
-      @search_results = global_search.results.transform_values(&:load_async)
-      @session_user.log_search(@search) if @search_results.except(:projects_archived).values.any?(&:any?)
-    end
   end
 
   # Gate the modal dispatcher before caches_action, so cached responses are gated too

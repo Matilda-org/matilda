@@ -133,39 +133,15 @@ class UsersControllerTest < ActionController::TestCase
     assert_select "turbo-frame#module-tasks-followed"
   end
 
-  test "dashboard search is driven by the navbar field only" do
+  test "dashboard puts the assigned tasks first and projects last" do
     get :show, params: { id: @user.id }
-    assert_select "input[name='search']", count: 1
-    assert_select "#dashboard-search", text: /Risultati per/, count: 0
 
-    get :show, params: { id: @user.id, search: "progetto" }
-    assert_select "input[name='search']", count: 1
-    assert_select "#global-search[value='progetto']", count: 1
-    assert_select "#dashboard-search", text: /Risultati per “progetto”/
-    assert_select "#dashboard-search a[href='#{users_show_path(@user.id)}']", text: /Annulla ricerca/
-  end
-
-  test "dashboard projects card counts the active projects, not the search results" do
-    get :show, params: { id: @user.id }
-    count = @user.projects_as_member.not_archived.count
-    assert_select "#dashboard-search .c-page-card__header", text: /Progetti attivi\s+#{count}/
-
-    get :show, params: { id: @user.id, search: "progetto" }
-    assert_select "#dashboard-search .c-page-card__header .badge", count: 0
-  end
-
-  test "dashboard puts the assigned tasks first and projects last, a search on top" do
-    card_titles = -> { css_select(".c-page-card__header").map { |header| header.text.squish[/\A\D+/].strip } }
-
-    get :show, params: { id: @user.id }
-    assert_equal [ "Task assegnati", "Task seguiti", "Progetti attivi" ], card_titles.call
-    assert_select "#dashboard-search .c-page-card__content.d-none[closed]", count: 1
+    titles = css_select(".c-page-card__header").map { |header| header.text.squish[/\A\D+/].strip }
+    assert_equal [ "Task assegnati", "Task seguiti", "Progetti attivi" ], titles
+    assert_select ".dashboard-projects .c-page-card__header .badge", text: @user.projects_as_member.not_archived.count.to_s
+    assert_select ".dashboard-projects .c-page-card__content.d-none[closed]", count: 1
     assert_select "[data-page-card-default-open-value='true'] .c-page-card__content:not(.d-none):not([closed]) #module-tasks-assigned", count: 1
     assert_select ".c-page-card__content.d-none[closed] #module-tasks-followed", count: 1
-
-    get :show, params: { id: @user.id, search: "progetto" }
-    assert_equal [ "Ricerca", "Task assegnati", "Task seguiti" ], card_titles.call
-    assert_select "#dashboard-search .c-page-card__content[always-open]:not(.d-none)", count: 1
   end
 
   test "mobile dashboard shortcuts stay outside the cards and follow the policies" do

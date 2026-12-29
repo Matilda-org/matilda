@@ -54,8 +54,7 @@ html, body {
   background-color: var(--bs-light);
 }
 
-// Anchor jumps (e.g. the mobile search icon to #dashboard-search) stop below the
-// fixed navbar instead of under it
+// Anchor jumps stop below the fixed navbar instead of under it
 html {
   scroll-padding-top: var(--app-sticky-offset);
 }

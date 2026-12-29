@@ -49,8 +49,9 @@ groups = [
     </div>
     <div class="c-global-search__footer">
       <a
-        href="<%= users_show_path(@session_user_id, search: query) %>"
+        href="<%= search_results_path(q: query) %>"
         id="global-search-option-all"
+        data-turbo-prefetch="false"
         class="c-global-search__option c-global-search__option--all"
         role="option"
         aria-selected="false"
@@ -94,8 +95,9 @@ groups = [
 
     <div class="c-global-search__footer">
       <a
-        href="<%= users_show_path(@session_user_id, search: query) %>"
+        href="<%= search_results_path(q: query) %>"
         id="global-search-option-all"
+        data-turbo-prefetch="false"
         class="c-global-search__option c-global-search__option--all"
         role="option"
         aria-selected="false"

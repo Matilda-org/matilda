@@ -48,6 +48,7 @@ module ApplicationHelper
     return raw "<i class=\"bi bi-shield-fill #{classes}\"></i>" if key == "credentials"
     return raw "<i class=\"bi bi-house-fill #{classes}\"></i>" if key == "dashboard"
     return raw "<i class=\"bi bi-tools #{classes}\"></i>" if key == "tools"
+    return raw "<i class=\"bi bi-search #{classes}\"></i>" if key == "search"
     return raw "<i class=\"bi bi-gear-fill #{classes}\"></i>" if key == "settings"
     return raw "<i class=\"bi bi-newspaper #{classes}\"></i>" if key == "posts"
     return raw "<i class=\"bi bi-person-lines-fill #{classes}\"></i>" if key == "crm" || key == "contacts"

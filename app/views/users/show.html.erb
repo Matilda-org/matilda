@@ -10,48 +10,29 @@
 <% if @_is_dashboard %>
   <%= turbo_stream_from dom_id(@user) %>
   <%= render 'users/stats', user: @user %>
-  <%= render 'users/shared/shortcuts' if @search.blank? %>
+  <%= render 'users/shared/shortcuts' %>
 <% end %>
 
 <%= render 'shared/page-grid' do %>
 
-  <%# Dashboard: tasks come first, projects last; a running search stays on top %>
-  <% projects_last = @_is_dashboard && @search.blank? %>
+  <%# Dashboard: tasks come first, projects last %>
   <% projects_card = capture do %>
-  <%= render 'shared/page-grid-item' do %>
-
-    <% if @_is_dashboard %>
-      <%= render 'shared/page-card',
-        title: @search.present? ? "Ricerca" : "Progetti attivi",
-        counter: @search.present? ? nil : @projects.length,
-        id: "dashboard-search",
-        full: true,
-        always_open: @search.present?,
-        render_content: 'users/shared/module-search',
-        render_content_args: {
-          search: @search,
-          search_results: @search_results,
-          projects: @projects
-        },
-        render_footer: 'users/shared/module-projects-actions'
-      %>
-    <% else %>
+    <%= render 'shared/page-grid-item' do %>
       <%= render 'shared/page-card',
         title: "Progetti attivi",
+        counter: @projects.length,
         classes: 'dashboard-projects',
         full: true,
         render_content: 'users/shared/module-projects',
         render_content_args: {
           projects: @projects
         },
-        render_footer: nil
+        render_footer: @_is_dashboard ? 'users/shared/module-projects-actions' : nil
       %>
     <% end %>
-
-  <% end %>
   <% end %>
 
-  <%= projects_card unless projects_last %>
+  <%= projects_card unless @_is_dashboard %>
 
   <%= render 'shared/page-grid-item' do %>
 
@@ -88,6 +69,6 @@
 
   <% end %>
 
-  <%= projects_card if projects_last %>
+  <%= projects_card if @_is_dashboard %>
 
 <% end %>

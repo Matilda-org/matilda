@@ -57,10 +57,10 @@ class SecurityRegressionsTest < ActionDispatch::IntegrationTest
     assert_redirected_to authentication_login_path(redirect: users_path)
   end
 
-  test "dashboard search hides credentials without the credentials policy" do
+  test "search results hide credentials without the credentials policy" do
     sign_in_as(@user)
 
-    get users_show_path(@user, search: credentials(:one).name.first(4))
+    get search_results_path(q: credentials(:one).name.first(4))
 
     assert_response :success
     assert_not_includes @response.body, credentials(:one).name

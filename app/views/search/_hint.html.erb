@@ -12,7 +12,7 @@ recent_searches = query.blank? ? @session_user.cached_users_logs_search_values :
     <% recent_searches.each_with_index do |value, index| %>
       <%# No prefetch: opening a search logs it %>
       <a
-        href="<%= users_show_path(@session_user_id, search: value) %>"
+        href="<%= search_results_path(q: value) %>"
         id="global-search-option-recent-<%= index %>"
         class="c-global-search__option c-global-search__option--recent"
         role="option"
