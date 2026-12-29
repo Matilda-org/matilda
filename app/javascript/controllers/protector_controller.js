@@ -6,9 +6,12 @@ export default class extends Controller {
   ]
 
   connect() {
-    // do nothing on mobile
+    // No hover on mobile: always readable (the markup may start it invisible)
     this.isMobile = window.matchMedia('(max-width: 768px)').matches
-    if (this.isMobile) return
+    if (this.isMobile) {
+      this.contentTarget.style.opacity = 1
+      return
+    }
 
     this.showOriginalContentBind = this.showOriginalContent.bind(this)
     this.hideOriginalContentBind = this.hideOriginalContent.bind(this)

@@ -68,6 +68,8 @@ body {
 // 58px, not --app-navbar-height (56px): kept as it always was
 .c-main {
   min-height: calc(100svh - 58px);
+  // A long page title shrinks to an ellipsis instead of stretching the page
+  min-width: 0;
 }
 
 /**
