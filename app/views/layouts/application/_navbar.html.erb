@@ -12,7 +12,7 @@
             <div class="c-global-search__field">
               <label for="global-search" class="visually-hidden">Cerca progetti, task, credenziali</label>
               <i class="bi bi-search c-global-search__icon" aria-hidden="true"></i>
-              <input type="search" id="global-search" name="q" class="form-control form-control-sm" placeholder="Cerca progetti, task, credenziali" minlength="3" autocomplete="off" value="<%= params[:q] if @_navbar == 'search' %>" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="global-search-results" data-global-search-target="input" data-action="input->global-search#search keydown->global-search#navigate focus->global-search#reopen">
+              <input type="search" id="global-search" name="q" class="form-control form-control-sm" placeholder="Cerca progetti, task, credenziali" minlength="<%= GlobalSearch::MIN_LENGTH %>" autocomplete="off" value="<%= params[:q] if @_navbar == 'search' %>" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="global-search-results" data-global-search-target="input" data-action="input->global-search#search keydown->global-search#navigate focus->global-search#reopen">
               <kbd class="c-kbd c-global-search__hint" data-global-search-target="hint">Ctrl K</kbd>
               <button type="button" class="btn-close btn-close-white c-global-search__close" aria-label="Chiudi ricerca" data-action="global-search#close"></button>
             </div>

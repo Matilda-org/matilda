@@ -14,7 +14,7 @@ no_scroll ||= false # il modulo interno gestisce il proprio scroll (es. thread c
 always_open ||= false
 default_open ||= false # mobile: open until the user closes it (the choice is remembered)
 classes ||= ''
-id ||= nil # anchor target, e.g. the mobile search icon jumps to the whole card
+id ||= nil # anchor target, e.g. the CRM stat tiles jump to the lists
 content_id ||= "page-card-content-#{SecureRandom.hex(4)}"
 collapsed = !always_open && !default_open
 

@@ -4,7 +4,7 @@ const DEBOUNCE_MS = 250
 
 // Navbar search palette (ARIA combobox): typing loads grouped matches into the
 // results turbo-frame, arrows move through them, Enter opens the highlighted one
-// or submits to the dashboard search. Ctrl/⌘+K focuses it from anywhere; on
+// or submits to the results page. Ctrl/⌘+K focuses it from anywhere; on
 // mobile the navbar search icon opens it as a full-width sheet.
 export default class extends Controller {
   static targets = ['input', 'hint', 'panel', 'results', 'status']
@@ -55,10 +55,10 @@ export default class extends Controller {
     this.statusTarget.textContent = results ? `${results} ${results === 1 ? 'risultato' : 'risultati'}` : (state || '')
   }
 
-  // A prefilled field (dashboard search) has no results loaded yet
+  // A prefilled field (results page) has no results loaded yet
   reopen () {
     if (!this.isOpen) this.open()
-    if (!this.resultsTarget.src && this.inputTarget.value.trim().length >= 3) this.load()
+    if (!this.resultsTarget.src && this.inputTarget.value.trim().length >= this.inputTarget.minLength) this.load()
   }
 
   open () {

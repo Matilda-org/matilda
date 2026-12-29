@@ -116,8 +116,9 @@
   }
 }
 
-// Results (search/index): groups of two-line options, a sticky footer with
-// the full-search link and the keyboard hints
+// Groups of two-line rows, shared by the palette (search/index) and the results
+// page (search/results); the sticky footer with the full-search link and the
+// keyboard hints is palette only
 .c-global-search {
   turbo-frame {
     display: block;

@@ -1,14 +1,7 @@
 <%
 
-groups = [
-  { key: :projects, label: 'Progetti', card: ->(record) { render('projects/shared/card', project: record) } },
-  { key: :tasks, label: 'Task', card: ->(record) { render('tasks/shared/card', task: record) } },
-  { key: :procedures, label: 'Board', card: ->(record) { render('procedures/shared/card', procedure: record) } },
-  { key: :credentials, label: 'Credenziali', card: ->(record) { render('credentials/shared/card', credential: record) } },
-  { key: :projects_archived, label: 'Progetti archiviati', card: ->(record) { render('projects/shared/card', project: record) } }
-].select { |group| @results[group[:key]].present? }
-
 query = @global_search.search
+groups = search_groups(query).select { |group| @results[group[:key]].present? }
 total = groups.sum { |group| @results[group[:key]].length }
 
 %>
@@ -19,24 +12,14 @@ total = groups.sum { |group| @results[group[:key]].length }
   back: true
 %>
 
-<% if groups.any? %>
-  <% groups.each do |group| %>
-    <section class="mb-3" aria-labelledby="search-results-<%= group[:key] %>">
-      <h2 class="fs-4 mb-3 d-flex align-items-center gap-2">
-        <span id="search-results-<%= group[:key] %>"><%= group[:label] %></span>
-        <span class="badge text-bg-primary rounded-pill h-fs-xs"><%= @results[group[:key]].length %></span>
-      </h2>
-      <div class="row">
-        <% @results[group[:key]].each do |record| %>
-          <%= render 'shared/page-grid-item' do %>
-            <%= group[:card].call(record) %>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
+<div class="card border-0 shadow p-2 p-md-3 mb-4">
+  <% if groups.any? %>
+    <% groups.each do |group| %>
+      <%= render 'search/group', group: group, records: @results[group[:key]], query: query %>
+    <% end %>
+  <% elsif @global_search.valid? %>
+    <%= render 'shared/placeholder', icon: 'search', message: "Nessun risultato per “#{query}”" %>
+  <% else %>
+    <%= render 'shared/placeholder', icon: 'search', message: "Digita almeno #{GlobalSearch::MIN_LENGTH} caratteri nella ricerca in alto" %>
   <% end %>
-<% elsif @global_search.valid? %>
-  <%= render 'shared/placeholder', icon: 'search', message: "Nessun risultato per “#{query}”" %>
-<% else %>
-  <%= render 'shared/placeholder', icon: 'search', message: "Digita almeno #{GlobalSearch::MIN_LENGTH} caratteri nella ricerca in alto" %>
-<% end %>
+</div>

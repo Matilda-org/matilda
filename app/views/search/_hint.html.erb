@@ -7,28 +7,7 @@ recent_searches = query.blank? ? @session_user.cached_users_logs_search_values :
 %>
 
 <% if recent_searches.any? %>
-  <div class="c-global-search__group" role="group" aria-labelledby="global-search-group-recent">
-    <div class="c-global-search__group-label" id="global-search-group-recent" role="presentation">Ricerche recenti</div>
-    <% recent_searches.each_with_index do |value, index| %>
-      <%# No prefetch: opening a search logs it %>
-      <a
-        href="<%= search_results_path(q: value) %>"
-        id="global-search-option-recent-<%= index %>"
-        class="c-global-search__option c-global-search__option--recent"
-        role="option"
-        aria-selected="false"
-        tabindex="-1"
-        data-turbo-frame="_top"
-        data-turbo-prefetch="false"
-      >
-        <span class="c-global-search__type" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
-        <span class="c-global-search__body">
-          <span class="c-global-search__title"><%= value %></span>
-        </span>
-        <span class="c-global-search__enter" aria-hidden="true"><i class="bi bi-arrow-return-left"></i></span>
-      </a>
-    <% end %>
-  </div>
+  <%= render "search/group", group: search_recent_group, records: recent_searches, option: true %>
 <% else %>
   <div class="c-global-search__state">
     <span class="c-global-search__state-icon" aria-hidden="true"><i class="bi bi-lightning-charge"></i></span>

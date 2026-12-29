@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# Cross-section search shared by the navbar palette and the results page. Visibility comes from the caller's policy scopes (the
-# `query_*_for_policy` controller helpers), so the membership limit applies.
+# Cross-section search shared by the navbar palette and the results page.
+# Visibility comes from the caller's policy scopes (the `query_*_for_policy`
+# controller helpers), so the membership limit applies.
 # Results are lazy relations: callers load only the groups they render.
 class GlobalSearch
   MIN_LENGTH = 3

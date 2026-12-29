@@ -1,0 +1,32 @@
+<%
+
+# One result row, shared by the navbar palette (option: true, moved through with
+# the arrows from the field) and the results page (plain links)
+option ||= false
+option_attributes = {
+  id: "global-search-option-#{group[:key]}-#{record.try(:id) || index}", role: "option", "aria-selected": false, tabindex: -1
+}
+meta = Array(group[:meta]&.call(record)).compact_blank
+
+%>
+
+<a
+  href="<%= group[:href].call(record) %>"
+  <%= tag.attributes(option_attributes) if option %>
+  class="c-global-search__option c-global-search__option--<%= group[:key] %>"
+  data-turbo-frame="<%= group[:frame] %>"
+  data-turbo-prefetch="false"
+>
+  <span class="c-global-search__type" aria-hidden="true"><%= group[:icon] %></span>
+  <span class="c-global-search__body">
+    <span class="c-global-search__title"><%= search_highlight(group[:title].call(record), query) %></span>
+    <% if meta.any? %>
+      <span class="c-global-search__meta"><%= safe_join(meta.map { |part| tag.span(part) }, tag.span("·", class: "c-global-search__dot", "aria-hidden": "true")) %></span>
+    <% end %>
+  </span>
+  <% if option %>
+    <span class="c-global-search__enter" aria-hidden="true"><i class="bi bi-arrow-return-left"></i></span>
+  <% else %>
+    <i class="bi bi-chevron-right text-primary" aria-hidden="true"></i>
+  <% end %>
+</a>

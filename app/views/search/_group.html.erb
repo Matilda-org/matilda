@@ -1,0 +1,18 @@
+<%
+
+# One section of rows. In the navbar palette (option: true) it is part of the
+# listbox, in the results page a titled section with its count
+option ||= false
+query ||= nil
+label_id = "#{option ? 'global-search-group' : 'search-results'}-#{group[:key]}"
+
+%>
+
+<%= content_tag(option ? :div : :section, class: "c-global-search__group", role: ("group" if option), "aria-labelledby": label_id) do %>
+  <%= content_tag(option ? :div : :h2, class: "c-global-search__group-label mb-0", id: label_id, role: ("presentation" if option)) do %>
+    <%= option ? group[:label] : "#{group[:label]} · #{records.length}" %>
+  <% end %>
+  <% records.each_with_index do |record, index| %>
+    <%= render "search/result", record: record, index: index, group: group, query: query, option: option %>
+  <% end %>
+<% end %>

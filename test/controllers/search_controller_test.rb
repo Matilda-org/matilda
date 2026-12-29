@@ -26,6 +26,17 @@ class SearchControllerTest < ActionDispatch::IntegrationTest
     assert_includes @response.body, search_results_path(q: "task one")
   end
 
+  test "offers the archived projects when nothing else matches" do
+    projects(:one).update_columns(name: "Vecchio portale", archived: true)
+    sign_in_as(@user)
+
+    get search_path(q: "vecchio")
+    assert_select ".c-global-search__option", count: 1, text: /Cerca anche nei progetti archiviati/
+
+    get search_results_path(q: "vecchio")
+    assert_select "section[aria-labelledby='search-results-projects_archived'] a", count: 1, text: /Vecchio portale/
+  end
+
   test "asks for more characters below the minimum length" do
     sign_in_as(@user)
 
@@ -60,7 +71,7 @@ class SearchControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "Ricerca"
     assert_select "#global-search[name='q'][value='task one']", count: 1
-    assert_select "section[aria-labelledby='search-results-tasks'] .c-card", text: /#{tasks(:one).title}/
+    assert_select "section[aria-labelledby='search-results-tasks'] a[href='#{tasks_actions_path(type: "show", id: tasks(:one).id)}'][data-turbo-frame='action']", text: /#{tasks(:one).title}/
     assert_equal [ "task one" ], @user.users_logs.search.pluck(:value)
   end
 
