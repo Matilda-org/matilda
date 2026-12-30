@@ -28,7 +28,7 @@
   }
 
   .c-bulk-select__item:has(.c-bulk-select__check:checked) .c-card {
-    box-shadow: 0 0 0 0.25rem var(--bs-primary);
+    box-shadow: 0 0 0 0.25rem var(--app-ink);
   }
 }
 

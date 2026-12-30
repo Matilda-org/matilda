@@ -85,7 +85,7 @@
   padding: 0.85rem;
   color: inherit;
   text-decoration: none;
-  background: var(--bs-white);
+  background: var(--app-surface);
   border: 1px solid rgba(var(--bs-dark-rgb), 0.08);
   border-left: 3px solid rgba(var(--comm-rgb), 0.65);
   border-radius: var(--bs-border-radius);
@@ -145,7 +145,7 @@
 
 .c-comm-board__card-go {
   flex-shrink: 0;
-  color: var(--bs-primary);
+  color: var(--app-ink);
   opacity: 0;
   transform: translateX(-4px);
   transition: opacity 0.15s ease, transform 0.15s ease;

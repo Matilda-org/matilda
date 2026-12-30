@@ -36,7 +36,7 @@ turbo-frame[busy]:not(#action):not(#tasks-tracker):not([id^="vectorsearch_"]) {
     height: 1.25rem;
     margin: -0.625rem 0 0 -0.625rem;
     border: 0.18rem solid var(--bs-light);
-    border-top-color: var(--bs-primary);
+    border-top-color: var(--app-ink);
     border-radius: 50%;
     animation: c-loading-spin 0.6s linear infinite;
     z-index: 5;

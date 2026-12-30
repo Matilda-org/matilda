@@ -20,7 +20,7 @@
     }
 
     &:focus + .c-input-color__label .c-input-color__circle {
-      outline: 2px solid var(--bs-primary);
+      outline: 2px solid var(--app-ink);
       outline-offset: 2px;
     }
   }
@@ -47,7 +47,7 @@
     position: relative;
 
     &--none {
-      background-color: var(--bs-white);
+      background-color: var(--app-surface);
       border-style: dashed;
       border-color: var(--bs-gray-600);
     }
@@ -61,17 +61,17 @@
 
   // Hover effects per i cerchi colorati
   &__option:hover &__circle:not(&__circle--none) {
-    border-color: rgba(0, 0, 0, 0.3);
+    border-color: rgba(var(--app-shade-rgb), 0.3);
   }
 
   // Stato checked
   &__input:checked + &__label &__circle--none {
     background-color: var(--bs-gray-100);
-    border-color: var(--bs-primary);
+    border-color: var(--app-ink);
   }
 
   &__input:checked + &__label &__circle:not(&__circle--none) {
-    border-color: rgba(0, 0, 0, 0.4);
+    border-color: rgba(var(--app-shade-rgb), 0.4);
   }
 
   // Responsive

@@ -105,8 +105,6 @@ module ApplicationHelper
 
   # Calculate gradient background color for current time
   def background_calculator
-    color_start = "#dfe6f3"
-    color_end = "#bccce6"
     current_time = Time.now
     start_time = Time.parse("00:00")
     end_time = Time.parse("23:59")
@@ -114,7 +112,7 @@ module ApplicationHelper
     # Calculate the percentage of the day passed
     percentage = ((current_time - start_time) / (end_time - start_time)) * 100
 
-    "linear-gradient(180deg, #{color_end} #{percentage}%, #{color_start} 100%)"
+    "linear-gradient(180deg, var(--app-page-from) #{percentage}%, var(--app-page-to) 100%)"
   end
 
   # Get the list of users for selects

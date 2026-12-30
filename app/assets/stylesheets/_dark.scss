@@ -1,0 +1,251 @@
+// Dark theme: same rules, other values. New components get it for free when they
+// use the --app-* roles and the --bs-gray-* scale instead of fixed colors.
+[data-bs-theme="dark"] {
+  --app-page-bg: #11151f;
+  --app-page-bg-rgb: 17, 21, 31;
+  --app-page-from: #0e121b;
+  --app-page-to: #171d2b;
+  --app-surface: #{$body-bg-dark};
+  --app-surface-rgb: #{to-rgb($body-bg-dark)};
+  --app-input-bg: #{$body-tertiary-bg-dark};
+  --app-ink: #{$link-color-dark};
+  --app-ink-rgb: #{to-rgb($link-color-dark)};
+  --app-ink-secondary: #8fc1e3;
+  --app-shade-rgb: 255, 255, 255;
+
+  // Fills under white text: lighter than the brand navy, that sinks into the page
+  --bs-primary: #3f4c9f;
+  --bs-primary-rgb: 63, 76, 159;
+  --bs-secondary: #285f88;
+  --bs-secondary-rgb: 40, 95, 136;
+
+  // Neutrals swap ends: "light" is still a soft fill, "dark" still an ink
+  --bs-light: #{$body-secondary-bg-dark};
+  --bs-light-rgb: #{to-rgb($body-secondary-bg-dark)};
+  --bs-dark: #{$body-color-dark};
+  --bs-dark-rgb: #{to-rgb($body-color-dark)};
+  --bs-black: #{$white};
+  --bs-black-rgb: 255, 255, 255;
+  --bs-gray-100: #232a3b;
+  --bs-gray-200: #2b3347;
+  --bs-gray-300: #39425a;
+  --bs-gray-400: #4b556f;
+  --bs-gray-500: #7d88a3;
+  --bs-gray-600: #a5aec4;
+  --bs-gray-700: #c5ccdc;
+  --bs-gray-800: #dfe4ee;
+  --bs-gray-900: #f3f5fa;
+
+  // Soft fills lighter than the surface, not darker
+  @each $color in primary, secondary, success, info, warning, danger {
+    --bs-#{$color}-bg-subtle: rgba(var(--bs-#{$color}-rgb), 0.2);
+  }
+  --bs-primary-text-emphasis: var(--app-ink);
+  --bs-secondary-text-emphasis: var(--app-ink-secondary);
+  --bs-info-text-emphasis: #b9b9e6;
+
+  .bg-white {
+    background-color: var(--app-surface) !important;
+  }
+
+  // Under white text, so not the ink
+  .bg-dark,
+  .badge.bg-dark {
+    background-color: #4b556f !important;
+  }
+
+  .text-primary {
+    color: var(--app-ink) !important;
+  }
+
+  .text-secondary {
+    color: var(--app-ink-secondary) !important;
+  }
+
+  @each $color in danger, warning, success, info {
+    .text-#{$color} {
+      color: var(--bs-#{$color}-text-emphasis) !important;
+    }
+
+    .btn-outline-#{$color} {
+      --bs-btn-color: var(--bs-#{$color}-text-emphasis);
+      --bs-btn-border-color: var(--bs-#{$color}-text-emphasis);
+    }
+  }
+
+  @each $color in primary, secondary {
+    .btn-#{$color} {
+      --bs-btn-bg: var(--bs-#{$color});
+      --bs-btn-border-color: var(--bs-#{$color});
+      --bs-btn-hover-bg: rgba(var(--bs-#{$color}-rgb), 0.8);
+      --bs-btn-hover-border-color: var(--bs-#{$color});
+      --bs-btn-active-bg: rgba(var(--bs-#{$color}-rgb), 0.7);
+      --bs-btn-active-border-color: var(--bs-#{$color});
+      --bs-btn-focus-shadow-rgb: var(--app-ink-rgb);
+      --bs-btn-disabled-bg: var(--bs-#{$color});
+      --bs-btn-disabled-border-color: var(--bs-#{$color});
+    }
+
+    .btn-outline-#{$color} {
+      --bs-btn-color: var(--app-ink);
+      --bs-btn-border-color: var(--app-ink);
+      --bs-btn-hover-bg: var(--bs-#{$color});
+      --bs-btn-hover-border-color: var(--app-ink);
+      --bs-btn-active-bg: var(--bs-#{$color});
+      --bs-btn-active-border-color: var(--app-ink);
+      --bs-btn-focus-shadow-rgb: var(--app-ink-rgb);
+      --bs-btn-disabled-color: var(--app-ink);
+      --bs-btn-disabled-border-color: var(--app-ink);
+    }
+  }
+
+  .btn-light {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-bg: var(--bs-light);
+    --bs-btn-border-color: var(--bs-light);
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-hover-bg: var(--bs-gray-300);
+    --bs-btn-hover-border-color: var(--bs-gray-300);
+  }
+
+  // The brand navy stays on the bar
+  .navbar {
+    background: linear-gradient(100deg, $primary 0%, $secondary 140%);
+  }
+
+  // Black shadows do not show on a dark page: an edge draws the card
+  .c-card:not(.c-card--task),
+  .c-page-card {
+    outline: 1px solid rgba(255, 255, 255, 0.06);
+    outline-offset: -1px;
+  }
+
+  // Tags in the color of the card: darker than it, instead of whiter
+  @each $color in danger, warning, success, info, secondary {
+    .c-card--task.bg-#{$color} .badge.bg-#{$color} {
+      background-color: rgba(0, 0, 0, 0.35) !important;
+    }
+  }
+
+  .c-comm-board__header-title i {
+    color: var(--bs-body-color);
+  }
+
+  .c-global-search__deadline.is-overdue {
+    color: var(--bs-danger-text-emphasis);
+  }
+
+  .c-global-search__dot {
+    color: var(--bs-gray-500);
+  }
+
+  // Bootstrap compiles $primary in these: too dark to read as "on"
+  .form-check-input:checked,
+  .form-check-input[type="checkbox"]:indeterminate {
+    background-color: $accent-dark;
+    border-color: $accent-dark;
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  .form-check-input:focus {
+    border-color: var(--app-ink);
+    box-shadow: 0 0 0 0.25rem rgba(var(--app-ink-rgb), 0.3);
+  }
+
+  .form-switch .form-check-input:not(:checked) {
+    border-color: var(--bs-gray-500);
+  }
+
+  .progress {
+    --bs-progress-bar-bg: #{$accent-dark};
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-link-active-bg: var(--bs-primary);
+    --bs-dropdown-header-color: var(--bs-gray-600);
+  }
+
+  .list-group {
+    --bs-list-group-active-bg: var(--bs-primary);
+    --bs-list-group-active-border-color: var(--bs-primary);
+  }
+
+  .nav-pills {
+    --bs-nav-pills-link-active-bg: var(--bs-primary);
+  }
+
+  .pagination {
+    --bs-pagination-active-bg: var(--bs-primary);
+    --bs-pagination-active-border-color: var(--bs-primary);
+  }
+
+  // Days of the months around
+  .flatpickr-day.prevMonthDay,
+  .flatpickr-day.nextMonthDay {
+    color: var(--bs-gray-500);
+  }
+
+  .flatpickr-current-month .numInputWrapper span::after {
+    border-bottom-color: var(--bs-gray-600);
+    border-top-color: var(--bs-gray-600);
+  }
+
+  // Grey drawings on white
+  img[src^="/statics/placeholder"] {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: screen;
+
+    // The filter would turn its frame white
+    &.img-thumbnail {
+      background-color: transparent;
+      border-color: transparent;
+    }
+  }
+
+  // Trix ships light only
+  trix-toolbar {
+    .trix-button {
+      color: var(--bs-body-color);
+    }
+
+    .trix-button:disabled {
+      color: var(--bs-gray-500);
+    }
+
+    .trix-dialog {
+      background-color: var(--app-surface);
+      border-top-color: var(--bs-gray-400);
+      box-shadow: 0 0.3em 1em rgba(0, 0, 0, 0.5);
+    }
+
+    .trix-input--dialog {
+      color: var(--bs-body-color);
+      background-color: var(--app-input-bg);
+      border-color: var(--bs-gray-400);
+    }
+  }
+
+  trix-editor .trix-button--remove {
+    background-color: var(--app-surface);
+  }
+
+  .trix-content pre {
+    background-color: var(--bs-gray-200);
+  }
+
+  .trix-content blockquote {
+    border-color: var(--bs-gray-400);
+  }
+
+  .trix-content .attachment--file,
+  .trix-content .attachment--preview .attachment__caption {
+    color: var(--bs-body-color);
+    border-color: var(--bs-gray-400);
+  }
+
+  // Black SVG icons
+  trix-toolbar .trix-button--icon::before {
+    filter: invert(1);
+  }
+}

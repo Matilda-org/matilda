@@ -17,20 +17,29 @@ $headings-font-weight: 600;
 $body-bg: $white;
 $page-bg: lighten($light, 2.5%);
 
-$input-bg: lighten($light, 5%);
-$input-border-color: #ced4da;
-$input-group-addon-bg: #e9ecef;
-$form-check-input-border: 1px solid rgba($black, 0.25);
-$dropdown-link-hover-bg: #e9ecef;
-$list-group-border-color: rgba($black, 0.125);
-$list-group-action-color: #212529;
-$nav-tabs-link-active-bg: $page-bg;
+// Through CSS variables, so that the dark theme can change them
+$input-bg: var(--app-input-bg);
+$input-border-color: var(--bs-gray-400);
+$input-group-addon-bg: var(--bs-gray-200);
+$form-check-input-border: 1px solid rgba(var(--bs-black-rgb), 0.25);
+$dropdown-link-hover-bg: var(--bs-gray-200);
+$list-group-border-color: rgba(var(--bs-black-rgb), 0.125);
+$list-group-action-color: var(--bs-body-color);
+$nav-tabs-link-active-bg: var(--app-page-bg);
 $table-bg: transparent;
-$accordion-bg: $white;
 
 $border-radius: 14px;
 $border-radius-lg: 28px;
 $border-radius-sm: 7px;
+
+// Dark theme: Bootstrap's own components (the rest is in _dark.scss)
+$body-color-dark: #dfe4ee;
+$body-bg-dark: #1b2130;
+$body-secondary-bg-dark: #2b3347;
+$body-tertiary-bg-dark: #232a3b;
+$border-color-dark: #39425a;
+$link-color-dark: #aab6ff;
+$accent-dark: #6272d9; // checked controls and progress, under white
 
 $modal-backdrop-opacity: 0.75;
 
@@ -58,3 +67,4 @@ $app-max-width: 1920px;            // .container-fluid cap; beyond it the navbar
 @import './helpers';
 @import './custom';
 @import './components/*';
+@import './dark';

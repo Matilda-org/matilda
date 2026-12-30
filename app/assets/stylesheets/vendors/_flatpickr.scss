@@ -18,7 +18,7 @@
       box-sizing: border-box;
       -ms-touch-action: manipulation;
       touch-action: manipulation;
-      background: var(--bs-white);
+      background: var(--app-surface);
       -webkit-box-shadow: 1px 0 0 var(--bs-gray-200), -1px 0 0 var(--bs-gray-200), 0 1px 0 var(--bs-gray-200), 0 -1px 0 var(--bs-gray-200), 0 3px 13px rgba(0, 0, 0, 0.08);
       box-shadow: 1px 0 0 var(--bs-gray-200), -1px 0 0 var(--bs-gray-200), 0 1px 0 var(--bs-gray-200), 0 -1px 0 var(--bs-gray-200), 0 3px 13px rgba(0, 0, 0, 0.08)
 }
@@ -132,7 +132,7 @@
 }
 
 .flatpickr-calendar.arrowTop:after {
-      border-bottom-color: var(--bs-white)
+      border-bottom-color: var(--app-surface)
 }
 
 .flatpickr-calendar.arrowBottom:before,
@@ -145,7 +145,7 @@
 }
 
 .flatpickr-calendar.arrowBottom:after {
-      border-top-color: var(--bs-white)
+      border-top-color: var(--app-surface)
 }
 
 .flatpickr-calendar:focus {
@@ -166,8 +166,8 @@
 
 .flatpickr-months .flatpickr-month {
       background: transparent;
-      color: rgba(0, 0, 0, 0.9);
-      fill: rgba(0, 0, 0, 0.9);
+      color: rgba(var(--app-shade-rgb), 0.9);
+      fill: rgba(var(--app-shade-rgb), 0.9);
       height: 34px;
       line-height: 1;
       text-align: center;
@@ -196,8 +196,8 @@
       height: 34px;
       padding: 10px;
       z-index: 3;
-      color: rgba(0, 0, 0, 0.9);
-      fill: rgba(0, 0, 0, 0.9)
+      color: rgba(var(--app-shade-rgb), 0.9);
+      fill: rgba(var(--app-shade-rgb), 0.9)
 }
 
 .flatpickr-months .flatpickr-prev-month.flatpickr-disabled,
@@ -243,7 +243,7 @@
 
 .flatpickr-months .flatpickr-prev-month:hover svg,
 .flatpickr-months .flatpickr-next-month:hover svg {
-      fill: var(--bs-primary)
+      fill: var(--app-ink)
 }
 
 .flatpickr-months .flatpickr-prev-month svg,
@@ -298,11 +298,11 @@
 }
 
 .numInputWrapper span:hover {
-      background: rgba(0, 0, 0, 0.1)
+      background: rgba(var(--app-shade-rgb), 0.1)
 }
 
 .numInputWrapper span:active {
-      background: rgba(0, 0, 0, 0.2)
+      background: rgba(var(--app-shade-rgb), 0.2)
 }
 
 .numInputWrapper span:after {
@@ -340,11 +340,11 @@
 }
 
 .numInputWrapper span svg path {
-      fill: rgba(0, 0, 0, 0.5)
+      fill: rgba(var(--app-shade-rgb), 0.5)
 }
 
 .numInputWrapper:hover {
-      background: rgba(0, 0, 0, 0.05)
+      background: rgba(var(--app-shade-rgb), 0.05)
 }
 
 .numInputWrapper:hover span {
@@ -378,7 +378,7 @@
 }
 
 .flatpickr-current-month span.cur-month:hover {
-      background: rgba(0, 0, 0, 0.05)
+      background: rgba(var(--app-shade-rgb), 0.05)
 }
 
 .flatpickr-current-month .numInputWrapper {
@@ -388,11 +388,11 @@
 }
 
 .flatpickr-current-month .numInputWrapper span.arrowUp:after {
-      border-bottom-color: rgba(0, 0, 0, 0.9)
+      border-bottom-color: rgba(var(--app-shade-rgb), 0.9)
 }
 
 .flatpickr-current-month .numInputWrapper span.arrowDown:after {
-      border-top-color: rgba(0, 0, 0, 0.9)
+      border-top-color: rgba(var(--app-shade-rgb), 0.9)
 }
 
 .flatpickr-current-month input.cur-year {
@@ -424,7 +424,7 @@
 .flatpickr-current-month input.cur-year[disabled],
 .flatpickr-current-month input.cur-year[disabled]:hover {
       font-size: 100%;
-      color: rgba(0, 0, 0, 0.5);
+      color: rgba(var(--app-shade-rgb), 0.5);
       background: transparent;
       pointer-events: none
 }
@@ -459,7 +459,7 @@
 }
 
 .flatpickr-current-month .flatpickr-monthDropdown-months:hover {
-      background: rgba(0, 0, 0, 0.05)
+      background: rgba(var(--app-shade-rgb), 0.05)
 }
 
 .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
@@ -499,7 +499,7 @@ span.flatpickr-weekday {
       cursor: default;
       font-size: 90%;
       background: transparent;
-      color: rgba(0, 0, 0, 0.54);
+      color: rgba(var(--app-shade-rgb), 0.54);
       line-height: 1;
       margin: 0;
       text-align: center;
@@ -610,13 +610,13 @@ span.flatpickr-weekday {
 
 .flatpickr-day.today {
       border-color: transparent;
-      background-color: rgba(var(--bs-primary-rgb), 0.25);
+      background-color: rgba(var(--app-ink-rgb), 0.25);
 }
 
 .flatpickr-day.today:hover,
 .flatpickr-day.today:focus {
       border-color: transparent;
-      background-color: rgba(var(--bs-primary-rgb), 0.50);
+      background-color: rgba(var(--app-ink-rgb), 0.50);
       color: var(--bs-white);
 }
 

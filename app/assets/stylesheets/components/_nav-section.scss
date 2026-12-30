@@ -61,7 +61,7 @@
 // nav-item clips its overflow, so the focus ring is drawn inside the link
 .sidebar .nav-link:focus-visible,
 .sidebar .dropdown-item:focus-visible {
-  outline: 2px solid var(--bs-primary);
+  outline: 2px solid var(--app-ink);
   outline-offset: -2px;
   box-shadow: none;
 }
@@ -93,18 +93,18 @@
   border: 0;
   border-radius: var(--bs-border-radius);
   background: transparent;
-  color: var(--bs-secondary);
+  color: var(--app-ink-secondary);
   font-size: 0.875rem;
   font-weight: 600;
   overflow: hidden;
 
   &:hover {
     background-color: var(--bs-gray-200);
-    color: var(--bs-primary);
+    color: var(--app-ink);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--bs-primary);
+    outline: 2px solid var(--app-ink);
     outline-offset: 2px;
   }
 

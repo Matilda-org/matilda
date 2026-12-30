@@ -75,6 +75,7 @@ Ruby on Rails project management app. Uses Hotwire, Stimulus, Bootstrap, Sprocke
 
 ## UI conventions
 
+- Theme: light (default), dark or system, chosen from the user menu on the dashboard and kept in the browser only (`localStorage.theme`, `theme` controller). An inline script in the layout sets `data-bs-theme` before the stylesheet, so no page flashes. Components never use fixed colors: surfaces are `--app-surface` / `--app-page-bg` / `--app-input-bg`, brand-colored text and outlines are `--app-ink` (`--bs-primary` is only for fills under white text), veils are `--app-shade-rgb`, neutrals are `--bs-gray-*`. `_dark.scss` gives them the dark values and holds the few exceptions.
 - Detail modals pass `addressable: true` to `shared/action-container`: their url is mirrored in `?modal=` and reopened on load.
 - Reversible actions skip the confirm modal and offer an undo in `shared/feedback` (`undo: { label:, href: }`); `shared/confirmer` takes `danger: true` for destructive ones; `shared/destroyer` (type "ELIMINA") is reserved for records with cascades.
 - Form fields with model validations use `field_error_class` / `field_error_feedback` (`FormErrorsHelper`) for per-field Bootstrap errors; required labels get `form-label required` (CSS asterisk). Forms with collapsed sections attach `form-reveal` (`invalid->form-reveal#reveal:capture`) so an invalid field inside a closed collapse is opened and focused.

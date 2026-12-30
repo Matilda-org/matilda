@@ -67,6 +67,19 @@
     <!-- Popper UMD global (popper_js gem), required by the bootstrap gem bundle; deferred so it never blocks rendering -->
     <%= javascript_include_tag "popper", defer: true %>
 
+    <%# Before the stylesheet, or a dark page would flash white %>
+    <%= javascript_tag nonce: true do %>
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
+      window.applyTheme = () => {
+        const theme = localStorage.getItem('theme') || 'light'
+        document.documentElement.dataset.bsTheme = theme === 'auto' ? (systemDark.matches ? 'dark' : 'light') : theme
+      }
+      applyTheme()
+      systemDark.addEventListener('change', applyTheme)
+      // Choice made in another tab
+      window.addEventListener('storage', applyTheme)
+    <% end %>
+
     <style>
       body { background: <%= background_calculator %>; }
     </style>

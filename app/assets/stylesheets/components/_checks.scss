@@ -50,7 +50,7 @@
   &--primary {
     .list-group-item-action {
       &:hover {
-        background-color: rgba(var(--bs-primary-rgb), 0.25) !important;
+        background-color: rgba(var(--app-ink-rgb), 0.25) !important;
       }
     }
   }

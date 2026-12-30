@@ -13,7 +13,7 @@
 }
 
 .c-kanban__status-header {
-  background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+  background-color: rgba(var(--app-ink-rgb), 0.1) !important;
 
   // Long menu: on short screens it scrolls instead of ending off screen
   .dropdown-menu {
@@ -96,7 +96,7 @@
   border-left-width: 0 !important;
   border-right-width: 0 !important;
   border-top-width: 0 !important;
-  background-color: var(--bs-white);
+  background-color: var(--app-surface);
   position: relative;
   overflow: hidden;
 }
@@ -195,7 +195,7 @@
 }
 
 .c-kanban__item--ghost .c-kanban__item-card {
-  outline: 2px dashed rgba(var(--bs-primary-rgb), 0.6);
+  outline: 2px dashed rgba(var(--app-ink-rgb), 0.6);
   outline-offset: -2px;
   border-radius: var(--bs-border-radius);
 }
@@ -210,6 +210,6 @@
   padding: 10px;
   border-radius: var(--bs-border-radius);
   box-shadow: 0 10px 24px rgba(0,0,0, 0.18);
-  background-color: var(--bs-white);
+  background-color: var(--app-surface);
   opacity: 0.98;
 }

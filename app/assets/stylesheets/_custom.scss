@@ -1,5 +1,24 @@
+// Colors with a role, the ones the dark theme changes (_dark.scss)
+:root {
+  --app-page-bg: #{$page-bg};
+  --app-page-bg-rgb: #{to-rgb($page-bg)};
+  // Day gradient of the page: background_calculator moves its stop
+  --app-page-from: #bccce6;
+  --app-page-to: #dfe6f3;
+  // Cards, menus, bars: what lies on the page
+  --app-surface: var(--bs-white);
+  --app-surface-rgb: var(--bs-white-rgb);
+  --app-input-bg: #{lighten($light, 5%)};
+  // Brand colors used for text, icons and outlines; fills keep --bs-primary
+  --app-ink: var(--bs-primary);
+  --app-ink-rgb: var(--bs-primary-rgb);
+  --app-ink-secondary: var(--bs-secondary);
+  // Veils over any surface: hovers, code blocks, thin lines
+  --app-shade-rgb: 0, 0, 0;
+}
+
 body {
-  background-color: $page-bg;
+  background-color: var(--app-page-bg);
 }
 
 // App layout dimensions shared by the fixed navbar, the sidebar and sticky elements
@@ -323,7 +342,7 @@ body {
 
 .sidebar .nav-item {
   margin-bottom: 6px;
-  background-color: var(--bs-white);
+  background-color: var(--app-surface);
   border-radius: var(--bs-border-radius);
   overflow: hidden;
   width: 100%;
@@ -369,7 +388,7 @@ body {
 }
 
 .sidebar .nav-link {
-  color: var(--bs-primary);
+  color: var(--app-ink);
   font-weight: bold;
   padding-top: 6px;
   padding-bottom: 6px;
@@ -420,8 +439,8 @@ a.badge.text-bg-light:hover {
 .c-card .badge.text-bg-light,
 .c-card.bg-white .badge.bg-primary,
 .c-card.bg-white .badge.bg-secondary {
-  background-color: rgba(var(--bs-primary-rgb), 0.12) !important;
-  color: var(--bs-primary) !important;
+  background-color: rgba(var(--app-ink-rgb), 0.12) !important;
+  color: var(--app-ink) !important;
 }
 
 /**
@@ -520,7 +539,7 @@ a.badge.text-bg-light:hover {
     &.active {
       background-color: var(--bs-primary);
       color: var(--bs-white);
-      border-color: var(--bs-primary);
+      border-color: var(--app-ink);
     }
   }
 }
@@ -573,8 +592,8 @@ a.badge.text-bg-light:hover {
   left: 8px;
   z-index: 1100;
   padding: 8px 16px;
-  background-color: var(--bs-white);
-  color: var(--bs-primary);
+  background-color: var(--app-surface);
+  color: var(--app-ink);
   border-radius: var(--bs-border-radius);
 }
 

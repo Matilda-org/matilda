@@ -18,7 +18,7 @@
 }
 
 .h-text-primary-hover:hover {
-  color: var(--bs-primary) !important;
+  color: var(--app-ink) !important;
 }
 
 .h-tex--underline-hover:hover {
@@ -61,7 +61,7 @@
   position: sticky;
   top: -16px;
   z-index: 1;
-  background-color: rgba(var(--bs-white-rgb), 0.95);
+  background-color: rgba(var(--app-surface-rgb), 0.95);
 
   &--bleed {
     width: calc(100% + 2px);
