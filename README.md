@@ -183,7 +183,7 @@ Per contribuire allo sviluppo di Matilda, è possibile seguire i seguenti passag
 
 #### Requisiti
 
-- Ruby 3.2.0
+- Ruby 3.4.13
 
 #### Passaggi di installazione
 

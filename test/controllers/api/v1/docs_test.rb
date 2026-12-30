@@ -12,12 +12,11 @@ class Api::V1::DocsTest < ApiIntegrationTest
     assert_response :success
   end
 
-  test "only the docs page allows scripts from a CDN" do
+  test "docs page loads Swagger UI from the app, with the same policy as every page" do
     get "/api/v1/docs"
-    assert_match(/script-src 'self' https:\/\/unpkg.com 'nonce-/, @response.headers["Content-Security-Policy"])
-
-    get "/authentication/login"
+    assert_no_match(/(src|href)="https?:/, @response.body)
     assert_match(/script-src 'self' 'nonce-[^ ]+;/, @response.headers["Content-Security-Policy"])
+    assert_match(/style-src 'self' 'unsafe-inline';/, @response.headers["Content-Security-Policy"])
   end
 
   test "openapi spec documents every api route" do

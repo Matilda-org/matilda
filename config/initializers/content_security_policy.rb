@@ -2,7 +2,7 @@
 
 # Content Security Policy: defense in depth against XSS. Scripts run only from
 # this origin and inline blocks carrying the per-request nonce (importmap and
-# javascript_tag nonce: true add it); the API docs page adds the CDN of Swagger UI. Inline styles stay allowed:
+# javascript_tag nonce: true add it). Inline styles stay allowed:
 # views and Bootstrap/Trix set style attributes.
 # See https://guides.rubyonrails.org/security.html#content-security-policy-header
 
@@ -14,7 +14,7 @@ Rails.application.configure do
     policy.frame_ancestors :none
     policy.object_src  :none
     policy.script_src  :self
-    policy.style_src   :self, :unsafe_inline, "https://unpkg.com"
+    policy.style_src   :self, :unsafe_inline
     policy.font_src    :self, :data
     policy.img_src     :self, :data, :blob, :https
     policy.media_src   :self, :data, :blob, :https
