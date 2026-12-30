@@ -38,7 +38,7 @@
   height: 14px;
   border-radius: 50%;
   background: var(--bs-primary);
-  border: 3px solid var(--bs-body-bg);
+  border: 3px solid $page-bg;
   box-shadow: 0 0 0 2px rgba(var(--bs-primary-rgb), 0.25);
   z-index: 1;
 }

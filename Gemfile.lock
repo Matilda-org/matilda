@@ -107,10 +107,8 @@ GEM
     bindex (0.8.1)
     bootsnap (1.24.6)
       msgpack (~> 1.2)
-    bootstrap (5.2.3)
-      autoprefixer-rails (>= 9.1.0)
-      popper_js (>= 2.11.6, < 3)
-      sassc-rails (>= 2.0.0)
+    bootstrap (5.3.8)
+      popper_js (>= 2.11.8, < 3)
     bootstrap5-kaminari-views (0.0.1)
       kaminari (>= 0.13)
       rails (>= 3.1)
@@ -472,10 +470,11 @@ PLATFORMS
 
 DEPENDENCIES
   actionpack-action_caching
+  autoprefixer-rails
   aws-sdk-s3
   bcrypt (~> 3.1.7)
   bootsnap
-  bootstrap (~> 5.2.3)
+  bootstrap (~> 5.3.8)
   bootstrap5-kaminari-views
   brakeman
   capybara

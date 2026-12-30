@@ -19,7 +19,7 @@ turbo_frame_key ||= '_top'
       <% if !task.repeat_original_task_id %>
         <a
           type="button"
-          class="btn btn-<%= task.color_type %> border-2 btn-sm"
+          class="btn btn-<%= task.color_type %> btn-sm"
           href="<%= tasks_actions_path(type: 'edit', id: task.id, turbo_frame_key: turbo_frame_key) %>"
           data-turbo-frame="action"
           data-controller="tooltip"
@@ -34,7 +34,7 @@ turbo_frame_key ||= '_top'
           type="button"
           href="<%= tasks_actions_path(type: 'postpone', id: task.id, turbo_frame_key: turbo_frame_key) %>"
           data-turbo-frame="action"
-          class="btn btn-<%= task.color_type %> btn-sm border-2"
+          class="btn btn-<%= task.color_type %> btn-sm"
           data-controller="tooltip"
           data-tooltip="Rimanda"
           aria-label="Rimanda task"
@@ -48,7 +48,7 @@ turbo_frame_key ||= '_top'
       <% if task.accepted %>
         <a
           type="button"
-          class="btn btn-<%= task.color_type %> border-2 btn-sm"
+          class="btn btn-<%= task.color_type %> btn-sm"
           href="<%= tasks_start_track_action_path(id: task.id) %>"
           data-turbo-method="post"
           data-turbo-frame="tasks-tracker"

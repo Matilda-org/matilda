@@ -12,9 +12,20 @@ $danger: #c0392b;
 // Heavier headings for stronger typographic hierarchy
 $headings-font-weight: 600;
 
-$body-bg: lighten($light, 2.5%);
+// Bootstrap paints every surface (cards, menus, modals, toasts...) with $body-bg:
+// white here, while the page behind them has its own color
+$body-bg: $white;
+$page-bg: lighten($light, 2.5%);
 
 $input-bg: lighten($light, 5%);
+$input-border-color: #ced4da;
+$input-group-addon-bg: #e9ecef;
+$form-check-input-border: 1px solid rgba($black, 0.25);
+$dropdown-link-hover-bg: #e9ecef;
+$list-group-border-color: rgba($black, 0.125);
+$list-group-action-color: #212529;
+$nav-tabs-link-active-bg: $page-bg;
+$table-bg: transparent;
 $accordion-bg: $white;
 
 $border-radius: 14px;

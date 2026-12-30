@@ -57,7 +57,10 @@ gem "rest-client"
 gem "sassc-rails"
 
 # Use bootstrap 5
-gem "bootstrap", "~> 5.2.3"
+gem "bootstrap", "~> 5.3.8"
+
+# Vendor prefixes for our stylesheets (Safari still needs some, e.g. user-select)
+gem "autoprefixer-rails"
 
 # Cache controller actions
 gem "actionpack-action_caching"
