@@ -417,11 +417,13 @@ a.badge.text-bg-light:hover {
   color: var(--bs-dark);
 }
 
-// Inside cards the light fill matches the card itself: a faint primary tint
-// keeps the tags recognizable
+// Neutral tags inside cards: a primary tint, because the light fill matches the
+// card itself and the full color is for buttons and statuses
 .c-card .badge.bg-light,
-.c-card .badge.text-bg-light {
-  background-color: rgba(var(--bs-primary-rgb), 0.08) !important;
+.c-card .badge.text-bg-light,
+.c-card.bg-white .badge.bg-primary,
+.c-card.bg-white .badge.bg-secondary {
+  background-color: rgba(var(--bs-primary-rgb), 0.12) !important;
   color: var(--bs-primary) !important;
 }
 
