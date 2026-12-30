@@ -26,96 +26,40 @@
     <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Apri menu utente">
       <i class="bi bi-three-dots"></i>
     </button>
-    <ul class="dropdown-menu">
-      <li>
-        <div class="dropdown-item d-flex justify-content-between align-items-center">
-          <span>ID utente:</span>
-          <b><%= @user.id %></b>
-        </div>
+    <ul class="dropdown-menu c-user-menu">
+      <li class="c-user-menu__header">
+        <div class="fw-semibold text-truncate"><%= @user.complete_name %></div>
+        <div class="small text-muted text-truncate"><%= @user.email %> · ID <%= @user.id %></div>
       </li>
 
       <%# On mobile the badge would leave no room for the page title %>
-      <li class="d-md-none">
-        <div class="dropdown-item d-flex justify-content-between align-items-center">
-          <span>Tempo tracciato oggi:</span>
-          <b class="ms-3"><%= track_time(@user.daily_tasks_tracks_time_spent) %></b>
-        </div>
+      <li class="dropdown-item-text d-flex justify-content-between d-md-none">
+        <span><i class="bi bi-hourglass-split" aria-hidden="true"></i>Tracciato oggi</span>
+        <b><%= track_time(@user.daily_tasks_tracks_time_spent) %></b>
       </li>
 
       <% if @_is_dashboard %>
-        <li>
-          <a class="dropdown-item" href="<%= users_actions_path(type: 'dashboard-columns', id: @user.id) %>" data-turbo-frame="action">
-            Personalizza dashboard
-          </a>
-        </li>
-        <li class="dropdown-item-text d-flex justify-content-between align-items-center">
-          <span id="theme-label">Tema</span>
-          <div class="btn-group btn-group-sm ms-3" role="group" aria-labelledby="theme-label" data-controller="theme">
-            <% { "light" => [ "Chiaro", "sun" ], "dark" => [ "Scuro", "moon" ], "auto" => [ "Come il sistema", "circle-half" ] }.each do |name, (label, icon)| %>
-              <button type="button" class="btn btn-outline-primary" title="<%= label %>" aria-label="<%= label %>" aria-pressed="false" data-theme-target="option" data-theme-name-param="<%= name %>" data-action="theme#choose">
-                <i class="bi bi-<%= icon %>" aria-hidden="true"></i>
+        <li class="px-3 py-2">
+          <div class="btn-group btn-group-sm w-100" role="group" aria-label="Tema" data-controller="theme">
+            <% { "light" => [ "Chiaro", "sun" ], "dark" => [ "Scuro", "moon" ], "auto" => [ "Sistema", "circle-half" ] }.each do |name, (label, icon)| %>
+              <button type="button" class="btn btn-outline-primary" aria-pressed="false" data-theme-target="option" data-theme-name-param="<%= name %>" data-action="theme#choose">
+                <i class="bi bi-<%= icon %> me-1" aria-hidden="true"></i><%= label %>
               </button>
             <% end %>
           </div>
         </li>
       <% end %>
 
-      <li <%= policy_guard('users_edit') %>>
-        <a class="dropdown-item" href="<%= users_actions_path(type: 'edit', id: @user.id) %>" data-turbo-frame="action">
-          Modifica profilo
-        </a>
-      </li>
-      
-      <li <%= policy_guard('users_edit_policies') %>>
-        <a class="dropdown-item" href="<%= users_actions_path(type: 'edit-policies', id: @user.id) %>" data-turbo-frame="action">
-          Modifica permessi
-        </a>
-      </li>
-      
-      <li <%= policy_guard('users_edit_password') %>>
-        <a class="dropdown-item" href="<%= users_actions_path(type: 'regenerate-password', id: @user.id) %>" data-turbo-frame="action">
-          Rigenera password
-        </a>
-      </li>
-      
-      <% if @user.otp_enabled? %>
-        <li <%= policy_guard('users_edit_password') %>>
-          <a class="dropdown-item" href="<%= users_actions_path(type: 'reset-otp', id: @user.id) %>" data-turbo-frame="action">
-            Reimposta 2FA
-          </a>
-        </li>
+      <% user_menu_groups(@user, dashboard: @_is_dashboard).each do |items| %>
+        <li><hr class="dropdown-divider"></li>
+        <% items.each do |item| %>
+          <li>
+            <a class="dropdown-item <%= item[:class] %>" href="<%= users_actions_path(type: item[:type], id: @user.id) %>" data-turbo-frame="action">
+              <i class="bi bi-<%= item[:icon] %>" aria-hidden="true"></i><%= item[:label] %>
+            </a>
+          </li>
+        <% end %>
       <% end %>
-
-      <%# MCP setup & API key regeneration: always available on your own profile, policy-gated on others %>
-      <% if @user.id == @session_user.id %>
-        <li>
-          <a class="dropdown-item" href="<%= users_actions_id_path(type: 'mcp', id: @user.id) %>" data-turbo-frame="action">
-            Connessione MCP
-          </a>
-        </li>
-        <li>
-          <a class="dropdown-item" href="<%= users_actions_path(type: 'regenerate-api-key', id: @user.id) %>" data-turbo-frame="action">
-            Rigenera API Key
-          </a>
-        </li>
-      <% else %>
-        <li <%= policy_guard('users_edit_password') %>>
-          <a class="dropdown-item" href="<%= users_actions_id_path(type: 'mcp', id: @user.id) %>" data-turbo-frame="action">
-            Connessione MCP
-          </a>
-        </li>
-        <li <%= policy_guard('users_edit_password') %>>
-          <a class="dropdown-item" href="<%= users_actions_path(type: 'regenerate-api-key', id: @user.id) %>" data-turbo-frame="action">
-            Rigenera API Key
-          </a>
-        </li>
-      <% end %>
-
-      <li <%= policy_guard('users_destroy') %>>
-        <a class="dropdown-item text-danger" href="<%= users_actions_path(type: 'destroy', id: @user.id) %>" data-turbo-frame="action">
-          Elimina utente
-        </a>
-      </li>
     </ul>
   </div>
 </div>

@@ -10,6 +10,30 @@ module UsersHelper
     { title: COLUMN_TITLES[column] }.merge(user_column_content(column, data))
   end
 
+  # Actions of the user menu grouped by topic, only the ones the session user can
+  # run. On the own page MCP setup and API key are always there.
+  def user_menu_groups(user, dashboard:)
+    own = user.id == @session_user.id
+    edit, permissions, access, destroy = %w[users_edit users_edit_policies users_edit_password users_destroy].map { |policy| policy?(policy) }
+
+    [
+      [
+        ({ type: "dashboard-columns", label: "Personalizza dashboard", icon: "layout-three-columns" } if dashboard),
+        ({ type: "edit", label: "Modifica profilo", icon: "person" } if edit),
+        ({ type: "edit-policies", label: "Modifica permessi", icon: "shield-check" } if permissions)
+      ],
+      [
+        ({ type: "regenerate-password", label: "Rigenera password", icon: "key" } if access),
+        ({ type: "reset-otp", label: "Reimposta 2FA", icon: "phone" } if access && user.otp_enabled?),
+        ({ type: "mcp", label: "Connessione MCP", icon: "plug" } if access || own),
+        ({ type: "regenerate-api-key", label: "Rigenera API Key", icon: "arrow-repeat" } if access || own)
+      ],
+      [
+        ({ type: "destroy", label: "Elimina utente", icon: "trash", class: "text-danger" } if destroy)
+      ]
+    ].map(&:compact).reject(&:empty?)
+  end
+
   private
 
   def user_column_content(column, data)

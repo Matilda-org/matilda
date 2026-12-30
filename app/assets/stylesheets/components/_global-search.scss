@@ -21,7 +21,7 @@
       max-width: none;
       margin: 0 !important;
       padding: 0.75rem;
-      background: linear-gradient(100deg, $primary 0%, $secondary 140%);
+      background: linear-gradient(100deg, var(--app-brand-from) 0%, var(--app-brand-to) 140%);
     }
   }
 

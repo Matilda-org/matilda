@@ -230,6 +230,23 @@ class UsersControllerTest < ActionController::TestCase
     assert_select "a", text: "Personalizza dashboard", count: 0
   end
 
+  test "user menu lists only the actions the viewer can run" do
+    grant_policy("users_show")
+    get :show, params: { id: @user.id }
+    assert_equal [ "Personalizza dashboard", "Connessione MCP", "Rigenera API Key" ], menu_actions
+
+    grant_policy("users_edit")
+    Rails.cache.clear
+    get :show, params: { id: users(:two).id }
+    assert_equal [ "Modifica profilo" ], menu_actions
+
+    grant_policy("users_edit_policies", "users_edit_password", "users_destroy")
+    Rails.cache.clear
+    users(:two).update!(otp_enabled_at: Time.current)
+    get :show, params: { id: users(:two).id }
+    assert_equal [ "Modifica profilo", "Modifica permessi", "Rigenera password", "Reimposta 2FA", "Connessione MCP", "Rigenera API Key", "Elimina utente" ], menu_actions
+  end
+
   test "a profile shows only the data the viewer may see" do
     grant_policy("users_show", "users_edit", "only_data_projects_as_member")
     Projects::Member.delete_all
@@ -276,6 +293,10 @@ class UsersControllerTest < ActionController::TestCase
   end
 
   private
+
+  def menu_actions
+    css_select(".c-user-menu a").map { |link| link.text.strip }
+  end
 
   def card_titles
     css_select(".c-page-card__header > span").map { |title| title.text.strip }

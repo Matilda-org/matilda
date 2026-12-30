@@ -13,6 +13,9 @@
   --app-ink: var(--bs-primary);
   --app-ink-rgb: var(--bs-primary-rgb);
   --app-ink-secondary: var(--bs-secondary);
+  // Gradient of the navbar and of the card headers
+  --app-brand-from: var(--bs-primary);
+  --app-brand-to: var(--bs-secondary);
   // Veils over any surface: hovers, code blocks, thin lines
   --app-shade-rgb: 0, 0, 0;
 }
@@ -113,7 +116,7 @@ body {
 .navbar {
   background-color: var(--bs-primary);
   // Softer, near-horizontal gradient instead of the 45° diagonal
-  background: linear-gradient(100deg, var(--bs-primary) 0%, var(--bs-secondary) 140%);
+  background: linear-gradient(100deg, var(--app-brand-from) 0%, var(--app-brand-to) 140%);
 }
 @media screen {
   @include media-breakpoint-down(md) {

@@ -1,23 +1,26 @@
 // Dark theme: same rules, other values. New components get it for free when they
 // use the --app-* roles and the --bs-gray-* scale instead of fixed colors.
 [data-bs-theme="dark"] {
-  --app-page-bg: #11151f;
-  --app-page-bg-rgb: 17, 21, 31;
-  --app-page-from: #0e121b;
-  --app-page-to: #171d2b;
+  --app-page-bg: #12152b;
+  --app-page-bg-rgb: 18, 21, 43;
+  --app-page-from: #101328;
+  --app-page-to: #191d3b;
   --app-surface: #{$body-bg-dark};
   --app-surface-rgb: #{to-rgb($body-bg-dark)};
   --app-input-bg: #{$body-tertiary-bg-dark};
   --app-ink: #{$link-color-dark};
   --app-ink-rgb: #{to-rgb($link-color-dark)};
-  --app-ink-secondary: #8fc1e3;
+  --app-ink-secondary: #9dc0ee;
+  // Same hue as the page, all along: the teal end of the light theme clashes here
+  --app-brand-from: #1a1e4a;
+  --app-brand-to: #283069;
   --app-shade-rgb: 255, 255, 255;
 
   // Fills under white text: lighter than the brand navy, that sinks into the page
-  --bs-primary: #3f4c9f;
-  --bs-primary-rgb: 63, 76, 159;
-  --bs-secondary: #285f88;
-  --bs-secondary-rgb: 40, 95, 136;
+  --bs-primary: #4653ae;
+  --bs-primary-rgb: 70, 83, 174;
+  --bs-secondary: #2f5d96;
+  --bs-secondary-rgb: 47, 93, 150;
 
   // Neutrals swap ends: "light" is still a soft fill, "dark" still an ink
   --bs-light: #{$body-secondary-bg-dark};
@@ -26,15 +29,15 @@
   --bs-dark-rgb: #{to-rgb($body-color-dark)};
   --bs-black: #{$white};
   --bs-black-rgb: 255, 255, 255;
-  --bs-gray-100: #232a3b;
-  --bs-gray-200: #2b3347;
-  --bs-gray-300: #39425a;
-  --bs-gray-400: #4b556f;
-  --bs-gray-500: #7d88a3;
-  --bs-gray-600: #a5aec4;
-  --bs-gray-700: #c5ccdc;
-  --bs-gray-800: #dfe4ee;
-  --bs-gray-900: #f3f5fa;
+  --bs-gray-100: #232845;
+  --bs-gray-200: #2b3154;
+  --bs-gray-300: #3a4169;
+  --bs-gray-400: #4a527b;
+  --bs-gray-500: #7d86b0;
+  --bs-gray-600: #a6add0;
+  --bs-gray-700: #c6cbe3;
+  --bs-gray-800: #e0e3f2;
+  --bs-gray-900: #f4f5fc;
 
   // Soft fills lighter than the surface, not darker
   @each $color in primary, secondary, success, info, warning, danger {
@@ -51,7 +54,7 @@
   // Under white text, so not the ink
   .bg-dark,
   .badge.bg-dark {
-    background-color: #4b556f !important;
+    background-color: var(--bs-gray-400) !important;
   }
 
   .text-primary {
@@ -108,11 +111,6 @@
     --bs-btn-hover-border-color: var(--bs-gray-300);
   }
 
-  // The brand navy stays on the bar
-  .navbar {
-    background: linear-gradient(100deg, $primary 0%, $secondary 140%);
-  }
-
   // Black shadows do not show on a dark page: an edge draws the card
   .c-card:not(.c-card--task),
   .c-page-card {
@@ -125,6 +123,16 @@
     .c-card--task.bg-#{$color} .badge.bg-#{$color} {
       background-color: rgba(0, 0, 0, 0.35) !important;
     }
+  }
+
+  // --bs-dark is a light color here, unreadable under white text
+  .c-comment-day__label {
+    background-color: var(--bs-gray-400);
+  }
+
+  // A header like the others, not a button
+  .vectorsearch .card-header {
+    background: linear-gradient(100deg, var(--app-brand-from) 0%, var(--app-brand-to) 140%) !important;
   }
 
   .c-comm-board__header-title i {
@@ -178,6 +186,10 @@
   .pagination {
     --bs-pagination-active-bg: var(--bs-primary);
     --bs-pagination-active-border-color: var(--bs-primary);
+  }
+
+  .modal-backdrop {
+    --bs-backdrop-bg: #080a16;
   }
 
   // Days of the months around

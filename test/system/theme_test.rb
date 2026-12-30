@@ -27,7 +27,7 @@ class ThemeTest < ApplicationSystemTestCase
   end
 
   test "system theme follows the environment, live" do
-    choose_theme "Come il sistema"
+    choose_theme "Sistema"
     assert_theme "light"
 
     prefer_scheme "dark"
@@ -45,7 +45,8 @@ class ThemeTest < ApplicationSystemTestCase
   def choose_theme(name)
     click_button "Apri menu utente"
     click_button name
-    assert_selector "button[aria-label='#{name}'][aria-pressed=true]", visible: :all
+    # The menu closes on the click
+    assert_selector "button[aria-pressed=true]", text: name, visible: :all
   end
 
   def assert_theme(name)

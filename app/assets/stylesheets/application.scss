@@ -33,11 +33,11 @@ $border-radius-lg: 28px;
 $border-radius-sm: 7px;
 
 // Dark theme: Bootstrap's own components (the rest is in _dark.scss)
-$body-color-dark: #dfe4ee;
-$body-bg-dark: #1b2130;
-$body-secondary-bg-dark: #2b3347;
-$body-tertiary-bg-dark: #232a3b;
-$border-color-dark: #39425a;
+$body-color-dark: #e0e3f2;
+$body-bg-dark: #1c203c;
+$body-secondary-bg-dark: #2b3154;
+$body-tertiary-bg-dark: #232845;
+$border-color-dark: #383f66;
 $link-color-dark: #aab6ff;
 $accent-dark: #6272d9; // checked controls and progress, under white
 
@@ -46,7 +46,7 @@ $modal-backdrop-opacity: 0.75;
 $progress-height: 0.5rem;
 
 $gradient: linear-gradient(45deg, $primary, $secondary);
-$gradient_secondary: linear-gradient(45deg, $secondary 0%, $primary 150%);
+$gradient_secondary: linear-gradient(45deg, var(--app-brand-to) 0%, var(--app-brand-from) 150%);
 
 // Breakpoints that don't match Bootstrap's ($grid-breakpoints), kept at their exact
 // values so no layout shifts. Use the media-breakpoint-* mixins for standard ones.

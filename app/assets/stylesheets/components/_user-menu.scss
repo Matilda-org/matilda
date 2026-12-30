@@ -1,0 +1,19 @@
+/**
+ * Menu of the user page: who it is, theme, then the actions grouped by topic
+ */
+
+.c-user-menu {
+  min-width: 290px;
+  max-width: calc(100vw - 2 * var(--app-page-gutter));
+
+  .dropdown-item .bi,
+  .dropdown-item-text .bi {
+    display: inline-block;
+    width: 1.75rem;
+    opacity: 0.7;
+  }
+}
+
+.c-user-menu__header {
+  padding: 0.25rem 1rem 0.5rem;
+}
