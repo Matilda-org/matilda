@@ -16,7 +16,11 @@ end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageReset)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  # Only the test server is reachable: a page that needs a CDN fails here
+  LOCAL_ONLY = "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost".freeze
+
   driven_by :selenium, using: ENV["HEADED"] ? :chrome : :headless_chrome, screen_size: [ 1400, 1000 ] do |options|
+    options.add_argument(LOCAL_ONLY)
     # The test password is a leaked one: Chrome's warning after the login would swallow clicks and keys
     options.add_preference("profile.password_manager_leak_detection", false)
   end

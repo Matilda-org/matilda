@@ -8,7 +8,6 @@ import { turboConfirm } from "libs/confirm_dialog"
 Turbo.config.forms.confirm = turboConfirm
 
 window.env = document.querySelector("meta[name='env']")?.content
-window.process = { env: { NODE_ENV: window.env } }
 
 /**
  * Service worker

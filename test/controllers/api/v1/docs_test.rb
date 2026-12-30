@@ -12,6 +12,14 @@ class Api::V1::DocsTest < ApiIntegrationTest
     assert_response :success
   end
 
+  test "only the docs page allows scripts from a CDN" do
+    get "/api/v1/docs"
+    assert_match(/script-src 'self' https:\/\/unpkg.com 'nonce-/, @response.headers["Content-Security-Policy"])
+
+    get "/authentication/login"
+    assert_match(/script-src 'self' 'nonce-[^ ]+;/, @response.headers["Content-Security-Policy"])
+  end
+
   test "openapi spec documents every api route" do
     spec = YAML.safe_load_file(Rails.root.join("config", "openapi", "v1.yaml"))
 

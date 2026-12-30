@@ -9,7 +9,7 @@ Ruby on Rails project management app. Uses Hotwire, Stimulus, Bootstrap, Sprocke
 - Ruby version: see `.ruby-version`
 - Install: `bundle install`
 - Test: `bin/rails test`
-- System test: `bin/rails test:system` (`test/system`, headless Chrome, needs network: some JS comes from a CDN; `HEADED=1` shows the browser). They cover the flows that live in JavaScript: a change to a Stimulus controller there comes with its system test. The AI is always stubbed (`with_chat_answer`)
+- System test: `bin/rails test:system` (`test/system`, headless Chrome, no network: JS libraries are vendored in `vendor/javascript` and pages must not load scripts from a CDN; `HEADED=1` shows the browser). They cover the flows that live in JavaScript: a change to a Stimulus controller there comes with its system test. The AI is always stubbed (`with_chat_answer`)
 
 ## API
 
