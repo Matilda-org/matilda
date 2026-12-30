@@ -36,6 +36,28 @@ class ActiveSupport::TestCase
     ActionMailer::Base.deliveries.clear
   end
 
+  # Replaces Vectorsearch.chat with a fake whose ask returns the given answer
+  # (or raises it), so the chat loop is tested without network.
+  def with_chat_answer(answer, on_ask: nil)
+    fake_chat = Object.new
+    attached_mcp = nil
+    fake_chat.define_singleton_method(:with_mcp) do |server, **|
+      attached_mcp = server
+      fake_chat
+    end
+    fake_chat.define_singleton_method(:ask) do |_content|
+      on_ask&.call(attached_mcp)
+      answer.is_a?(Exception) ? raise(answer) : RubyLLM::Message.new(role: :assistant, content: answer)
+    end
+    %i[with_instructions with_tools add_message].each { |name| fake_chat.define_singleton_method(name) { |*, **| fake_chat } }
+
+    original = Vectorsearch.method(:chat)
+    Vectorsearch.define_singleton_method(:chat) { |**| fake_chat }
+    yield
+  ensure
+    Vectorsearch.define_singleton_method(:chat, original)
+  end
+
   def assert_controller_invalid_policy
     assert_redirected_to root_path
   end
