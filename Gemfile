@@ -66,7 +66,7 @@ gem "autoprefixer-rails"
 gem "actionpack-action_caching"
 
 # Use AIs
-gem "ruby_llm", "~> 2.1"
+gem "ruby_llm", "~> 2.3"
 
 # Play with HTML and XML
 gem "nokogiri"
