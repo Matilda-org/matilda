@@ -34,6 +34,21 @@
   }
 }
 
+// Phones: a title too long for one line (title-fit controller) goes on two
+// smaller ones, no taller than the buttons beside it: the header keeps its height
+@media screen and (max-width: $breakpoint-md-max) {
+  .c-page-header__title.is-long {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 16px !important; // over .fs-3
+    line-height: 17px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
 // A <div>, not a heading: carries the heading weight and line height it had as an <h2>
 .c-page-header__subtitle {
   font-weight: $headings-font-weight;

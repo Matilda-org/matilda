@@ -12,6 +12,12 @@ wrapper_class = context == 'overlay' ?
   'd-flex gap-1 flex-wrap flex-row justify-content-end flex-md-column justify-content-md-start' :
   'd-flex gap-1 flex-wrap align-items-center justify-content-end'
 
+# Phones, page toolbar: edit and delete move into the menu, the title needs the room
+in_menu_on_mobile = context == 'page' ? 'd-none d-md-inline-block' : ''
+edit_path = tasks_actions_path(type: 'edit', id: task.repeat_original_task_id || task.id, turbo_frame_key: turbo_frame_key)
+edit_label = task.repeat_original_task_id ? 'Modifica originale' : 'Modifica'
+destroy_path = tasks_actions_path(type: 'destroy', id: task.id, turbo_frame_key: turbo_frame_key)
+
 %>
 
 <div class="<%= wrapper_class %>">
@@ -22,6 +28,13 @@ wrapper_class = context == 'overlay' ?
       <i class="bi bi-three-dots"></i>
     </button>
     <ul class="dropdown-menu dropdown-menu-end">
+      <% if context == 'page' %>
+        <li class="d-md-none" <%= policy_guard('tasks_edit') %>>
+          <a class="dropdown-item" href="<%= edit_path %>" data-turbo-frame="action">
+            <i class="bi bi-pencil me-2"></i><%= edit_label %>
+          </a>
+        </li>
+      <% end %>
       <% if !task.completed && !task.repeat_original_task_id %>
         <li <%= policy_guard('tasks_edit') %>>
           <a class="dropdown-item" href="<%= tasks_actions_path(type: 'postpone', id: task.id, turbo_frame_key: turbo_frame_key) %>" data-turbo-frame="action">
@@ -61,6 +74,14 @@ wrapper_class = context == 'overlay' ?
           <i class="bi bi-microsoft me-2"></i>Outlook
         </a>
       </li>
+      <% if context == 'page' %>
+        <li class="d-md-none" <%= policy_guard('tasks_destroy') %>><hr class="dropdown-divider"></li>
+        <li class="d-md-none" <%= policy_guard('tasks_destroy') %>>
+          <a class="dropdown-item text-danger" href="<%= destroy_path %>" data-turbo-frame="action">
+            <i class="bi bi-trash me-2"></i>Elimina
+          </a>
+        </li>
+      <% end %>
     </ul>
   </div>
 
@@ -130,32 +151,20 @@ wrapper_class = context == 'overlay' ?
   <% end %>
 
   <%# Modifica (o modifica dell'originale per le ripetizioni) %>
-  <% if task.repeat_original_task_id %>
-    <a
-      class="btn btn-primary"
-      href="<%= tasks_actions_path(type: 'edit', id: task.repeat_original_task_id, turbo_frame_key: turbo_frame_key) %>"
-      data-turbo-frame="action"
-      data-controller="tooltip"
-      data-tooltip="Modifica originale"
-      aria-label="Modifica task originale"
-      <%= policy_guard('tasks_edit') %>
-    ><i class="bi bi-pencil"></i></a>
-  <% else %>
-    <a
-      class="btn btn-primary"
-      href="<%= tasks_actions_path(type: 'edit', id: task.id, turbo_frame_key: turbo_frame_key) %>"
-      data-turbo-frame="action"
-      data-controller="tooltip"
-      data-tooltip="Modifica"
-      aria-label="Modifica task"
-      <%= policy_guard('tasks_edit') %>
-    ><i class="bi bi-pencil"></i></a>
-  <% end %>
+  <a
+    class="btn btn-primary <%= in_menu_on_mobile %>"
+    href="<%= edit_path %>"
+    data-turbo-frame="action"
+    data-controller="tooltip"
+    data-tooltip="<%= edit_label %>"
+    aria-label="<%= task.repeat_original_task_id ? 'Modifica task originale' : 'Modifica task' %>"
+    <%= policy_guard('tasks_edit') %>
+  ><i class="bi bi-pencil"></i></a>
 
   <%# Elimina %>
   <a
-    class="btn btn-danger"
-    href="<%= tasks_actions_path(type: 'destroy', id: task.id, turbo_frame_key: turbo_frame_key) %>"
+    class="btn btn-danger <%= in_menu_on_mobile %>"
+    href="<%= destroy_path %>"
     data-turbo-frame="action"
     data-controller="tooltip"
     data-tooltip="Elimina"
