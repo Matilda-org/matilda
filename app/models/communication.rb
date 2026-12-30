@@ -33,6 +33,11 @@ class Communication < ApplicationRecord
   # still waiting for an outcome (not lost/won)
   scope :ongoing, -> { where(status: [ :to_send, :sent ]) }
 
+  scope :in_active_campaigns, -> { joins(:campaign).where(campaigns: { archived: false }).includes(:contact, :campaign) }
+  # the oldest ones need attention first
+  scope :to_send_queue, -> { to_send.in_active_campaigns.order(created_at: :asc) }
+  scope :waiting_queue, -> { sent.in_active_campaigns.order(sent_date: :asc) }
+
   # each column of the board reads in the order that matters for it: the oldest
   # queued or waiting first (they need attention), the latest outcomes on top
   scope :board_order, ->(status) {

@@ -1,4 +1,11 @@
-<%= turbo_frame_tag 'module-projects' do %>
+<%
+
+key ||= 'projects'
+empty_messages = { 'projects-shared' => 'Nessun progetto in comune', 'projects-others' => 'Nessun altro progetto' }
+
+%>
+
+<%= turbo_frame_tag "module-#{key}" do %>
 
 <% if projects.length.positive? %>
   <% projects.each do |project| %>
@@ -7,7 +14,7 @@
     </div>
   <% end %>
 <% else %>
-  <%= render 'shared/placeholder', icon: 'file-earmark-text', message: 'Nessun progetto attivo',
+  <%= render 'shared/placeholder', icon: 'file-earmark-text', message: empty_messages[key] || 'Nessun progetto attivo',
     text: ('Qui trovi i progetti di cui sei membro.' if @_is_dashboard) %>
 <% end %>
 

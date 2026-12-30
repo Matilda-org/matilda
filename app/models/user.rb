@@ -1,6 +1,17 @@
 class User < ApplicationRecord
   include Cachable
 
+  # Columns the user can put next to the assigned tasks on the dashboard
+  DASHBOARD_COLUMNS = {
+    "tracks" => { title: "Ore ultimi 7 giorni" },
+    "projects" => { title: "Progetti attivi" },
+    "followed" => { title: "Task seguiti" },
+    "unresolved" => { title: "Da rispondere" },
+    "posts" => { title: "Bacheca", policy: "posts_index" },
+    "crm" => { title: "CRM", policy: "crm" }
+  }.freeze
+  DASHBOARD_COLUMNS_DEFAULT = %w[tracks projects].freeze
+
   # RELATIONS
   ############################################################
 
@@ -34,6 +45,7 @@ class User < ApplicationRecord
   validates :email, presence: true, length: { maximum: 255 }, format: { with: /\A[\w+\-.]+@[a-z\d\-.]+\.[a-z]+\z/i }, uniqueness: { case_sensitive: false }
   validates :password, presence: true, length: { minimum: 6, maximum: 25 }, on: :create
   validate :image_profile_validation
+  validate :dashboard_columns_validation, if: :dashboard_columns_changed?
   has_secure_password
 
   # A new password signs out every session opened with the old one: the session
@@ -73,6 +85,11 @@ class User < ApplicationRecord
 
   def policy?(policy)
     cached_policies&.include?(policy)
+  end
+
+  # Sees the management menu and the tracked time of the other users
+  def manages_users?
+    %w[users_edit users_edit_policies users_edit_password users_destroy].any? { |policy| policy?(policy) }
   end
 
   def otp_enabled?
@@ -120,7 +137,16 @@ class User < ApplicationRecord
   # Never expose secrets through serialization (as_json/to_json), so API
   # responses and any include: [:user] can't leak digests or API keys.
   def serializable_hash(options = nil)
-    super(options).except("password_digest", "api_key", "otp_secret", "otp_last_step")
+    super(options).except("password_digest", "api_key", "otp_secret", "otp_last_step", "dashboard_columns")
+  end
+
+  def available_dashboard_columns
+    DASHBOARD_COLUMNS.select { |_key, column| column[:policy].nil? || policy?(column[:policy]) }
+  end
+
+  # The chosen ones, with the defaults in place of a column no longer allowed
+  def visible_dashboard_columns
+    ((dashboard_columns.to_a | DASHBOARD_COLUMNS_DEFAULT) & available_dashboard_columns.keys).first(DASHBOARD_COLUMNS_DEFAULT.size)
   end
 
   def complete_name
@@ -245,6 +271,13 @@ class User < ApplicationRecord
   end
 
   private
+
+  def dashboard_columns_validation
+    columns = dashboard_columns.to_a & available_dashboard_columns.keys
+    return if columns == dashboard_columns && columns.size == DASHBOARD_COLUMNS_DEFAULT.size
+
+    errors.add(:base, "Scegli due colonne diverse")
+  end
 
   def image_profile_validation
     return true unless image_profile.attached?

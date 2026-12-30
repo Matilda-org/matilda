@@ -1,4 +1,4 @@
-<% if @user.id == @session_user.id || @session_user.policy?('users_edit') || @session_user.policy?('users_edit_policies') || @session_user.policy?('users_edit_password') || @session_user.policy?('users_destroy') %>
+<% if @user.id == @session_user.id || @session_user.manages_users? %>
 
 <div class="d-flex justify-content-center align-items-center">
   <span
@@ -41,6 +41,14 @@
           <b class="ms-3"><%= track_time(@user.daily_tasks_tracks_time_spent) %></b>
         </div>
       </li>
+
+      <% if @_is_dashboard %>
+        <li>
+          <a class="dropdown-item" href="<%= users_actions_path(type: 'dashboard-columns', id: @user.id) %>" data-turbo-frame="action">
+            Personalizza dashboard
+          </a>
+        </li>
+      <% end %>
 
       <li <%= policy_guard('users_edit') %>>
         <a class="dropdown-item" href="<%= users_actions_path(type: 'edit', id: @user.id) %>" data-turbo-frame="action">

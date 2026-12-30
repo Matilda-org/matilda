@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   post "users/regenerate-api-key-action/:id", to: "users#regenerate_api_key_action", as: "users_regenerate_api_key_action"
   post "users/reset-otp-action/:id", to: "users#reset_otp_action", as: "users_reset_otp_action"
   post "users/destroy-action/:id", to: "users#destroy_action", as: "users_destroy_action"
+  post "users/dashboard-columns-action", to: "users#dashboard_columns_action", as: "users_dashboard_columns_action"
   post "users/toggle-prefer-action", to: "users#toggle_prefer_action", as: "users_toggle_prefer_action"
 
   # Project

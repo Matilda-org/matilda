@@ -22,12 +22,13 @@ class UsersController < ApplicationController
   def show
     return unless @_is_dashboard || validate_policy!("users_show")
 
-    # load general data
-    @projects = @user.projects_as_member.not_archived.order(name: :asc).sort_by { |p| p.user_prefer?(@session_user)  ? -1 : 1 }
-    @tasks = @user.tasks.not_completed.includes(:project, :procedures_as_item, :tasks_checks).order(deadline: :asc, alghoritmic_order: :asc, title: :asc)
+    # Same data limits as the task and project pages, on the other users too
+    tasks = query_tasks_for_policy.where(user_id: @user.id).not_completed
+    @tasks_projects = Project.joins(:tasks).where(tasks: { id: tasks.select(:id) }).includes(folders_item: :folder).select("projects.*, COUNT(tasks.id) AS _total_tasks").group("projects.id").sort_by { |p| p._total_tasks }.reverse
+    @tasks = sorted_tasks(tasks.includes(:project, :procedures_as_item))
     @tasks = @tasks.where(project_id: params[:tasks_project_id]) if params[:tasks_project_id].present?
-    @tasks_projects = Project.joins(:tasks).where(tasks: { user_id: @user.id, completed: false }).includes(folders_item: :folder).select("projects.*, COUNT(tasks.id) AS _total_tasks").group("projects.id").sort_by { |p| p._total_tasks }.reverse
-    @tasks_followed = Task.joins(:tasks_followers).where(tasks_followers: { user_id: @user.id }).not_completed.includes(:tasks_checks).order(deadline: :asc, alghoritmic_order: :asc, title: :asc)
+
+    @columns = visible_columns.index_with { |column| column_data(column) }
   end
 
   # Gate the modal dispatcher before caches_action, so cached responses are gated too
@@ -45,6 +46,7 @@ class UsersController < ApplicationController
     return render "users/actions/mcp" if @type == "mcp"
     return render "users/actions/reset_otp" if @type == "reset-otp"
     return render "users/actions/destroy" if @type == "destroy"
+    return render "users/actions/dashboard_columns" if @type == "dashboard-columns"
 
     render partial: "shared/action-error"
   end
@@ -181,6 +183,23 @@ class UsersController < ApplicationController
     }
   end
 
+  # DASHBOARD
+  ################################################################################
+
+  def dashboard_columns_action
+    return render "users/actions/dashboard_columns" unless @session_user.update(dashboard_columns: params.permit(columns: [])[:columns].to_a)
+
+    render partial: "shared/action-feedback", locals: {
+      title: "Personalizza dashboard",
+      turbo_frame: "_top",
+      feedback_args: {
+        title: "Dashboard aggiornata",
+        subtitle: "Le colonne scelte sono visibili su tutti i tuoi dispositivi.",
+        type: "success"
+      }
+    }
+  end
+
   # PREFERS
   ################################################################################
 
@@ -214,6 +233,41 @@ class UsersController < ApplicationController
   end
 
   private
+
+  # Columns after the assigned tasks: chosen by the user on their dashboard,
+  # fixed on a profile, where only who manages the users sees the tracked time
+  def visible_columns
+    return @user.visible_dashboard_columns if @_is_dashboard
+
+    @session_user.manages_users? ? %w[tracks projects] : %w[projects_shared projects_others]
+  end
+
+  def column_data(column)
+    case column
+    when "tracks" then recent_tracks
+    when "projects" then active_projects
+    when "projects_shared" then active_projects.select { |project| @session_user.projects_as_member_ids.include?(project.id) }
+    when "projects_others" then active_projects.reject { |project| @session_user.projects_as_member_ids.include?(project.id) }
+    when "followed" then sorted_tasks(Task.not_completed.where(id: @user.tasks_followers.select(:task_id)))
+    when "unresolved" then sorted_tasks(@user.tasks.not_completed.where(unresolved: true))
+    when "posts" then Post.with_attached_image.order(created_at: :desc).limit(10)
+    when "crm" then { to_send: Communication.to_send_queue, waiting: Communication.waiting_queue }
+    end
+  end
+
+  def active_projects
+    @active_projects ||= @user.projects_as_member.not_archived.where(id: query_projects_for_policy.select(:id))
+      .order(name: :asc).sort_by { |project| project.user_prefer?(@session_user) ? -1 : 1 }
+  end
+
+  def recent_tracks
+    tracks = @user.tasks_tracks.includes(task: :project).where(start_at: 6.days.ago.beginning_of_day..Time.current.end_of_day)
+    @_is_dashboard ? tracks : tracks.where(task_id: query_tasks_for_policy.select(:id))
+  end
+
+  def sorted_tasks(tasks)
+    tasks.includes(:tasks_checks).order(deadline: :asc, alghoritmic_order: :asc, title: :asc)
+  end
 
   # Own profile actions (edit, password, API key) need no policy; anything else
   # on another user needs users_show, creating one needs users_create

@@ -12,8 +12,7 @@ class CrmController < ApplicationController
     return unless validate_policy!("crm")
 
     @campaigns = Campaign.not_archived.order(created_at: :desc)
-    @to_send = Communication.to_send.joins(:campaign).where(campaigns: { archived: false }).includes(:contact, :campaign).order(created_at: :asc)
-    # oldest sent first: the ones waiting for an outcome the longest
-    @waiting = Communication.sent.joins(:campaign).where(campaigns: { archived: false }).includes(:contact, :campaign).order(sent_date: :asc)
+    @to_send = Communication.to_send_queue
+    @waiting = Communication.waiting_queue
   end
 end

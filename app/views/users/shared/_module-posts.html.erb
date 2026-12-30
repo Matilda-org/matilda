@@ -1,0 +1,9 @@
+<% if posts.any? %>
+  <% posts.each do |post| %>
+    <div class="mb-3">
+      <%= render 'posts/shared/card', post: post %>
+    </div>
+  <% end %>
+<% else %>
+  <%= render 'shared/placeholder', icon: 'newspaper', message: 'Nessun post in bacheca' %>
+<% end %>

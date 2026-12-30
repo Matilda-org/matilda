@@ -130,23 +130,20 @@ class UsersControllerTest < ActionController::TestCase
       assert_select "section[aria-label='Oggi']", count: 0
       assert_select "select[name='tasks_project_id'] option", text: projects(:one).name
     end
-    assert_select "turbo-frame#module-tasks-followed"
   end
 
   test "dashboard puts the assigned tasks first and projects last" do
     get :show, params: { id: @user.id }
 
-    titles = css_select(".c-page-card__header").map { |header| header.text.squish[/\A\D+/].strip }
-    assert_equal [ "Task assegnati", "Task seguiti", "Progetti attivi" ], titles
-    assert_select ".dashboard-projects .c-page-card__header .badge", text: @user.projects_as_member.not_archived.count.to_s
-    assert_select ".dashboard-projects .c-page-card__content.d-none[closed]", count: 1
+    assert_equal [ "Task assegnati", "Ore ultimi 7 giorni", "Progetti attivi" ], card_titles
+    assert_select ".c-page-card__content.d-none[closed] #module-projects", count: 1
     assert_select "[data-page-card-default-open-value='true'] .c-page-card__content:not(.d-none):not([closed]) #module-tasks-assigned", count: 1
-    assert_select ".c-page-card__content.d-none[closed] #module-tasks-followed", count: 1
   end
 
   test "empty dashboard cards say what belongs there, only to their owner" do
     Task.update_all(completed: true)
     Projects::Member.delete_all
+    @user.update!(dashboard_columns: %w[followed projects])
 
     get :show, params: { id: @user.id }
     assert_select "#module-tasks-assigned h3", text: "Nessun task da completare"
@@ -159,8 +156,93 @@ class UsersControllerTest < ActionController::TestCase
 
     grant_policy("users_show")
     get :show, params: { id: users(:two).id }
-    assert_select "#module-tasks-followed h3", text: "Nessun task seguito"
-    assert_select "#module-tasks-followed p", count: 0
+    assert_select "#module-projects-shared h3", text: "Nessun progetto in comune"
+    assert_select "#module-projects-shared p", count: 0
+  end
+
+  test "the user chooses the second and third dashboard column" do
+    get :show, params: { id: @user.id }
+    assert_equal [ "Task assegnati", "Ore ultimi 7 giorni", "Progetti attivi" ], card_titles
+
+    post :dashboard_columns_action, params: { columns: %w[projects unresolved] }
+    assert_select "h3", text: "Dashboard aggiornata"
+    get :show, params: { id: @user.id }
+    assert_equal [ "Task assegnati", "Progetti attivi", "Da rispondere" ], card_titles
+  end
+
+  test "dashboard columns must be two, different and allowed" do
+    [ %w[projects projects], %w[projects], %w[projects crm], %w[projects unknown], %w[projects tracks followed], nil ].each do |columns|
+      post :dashboard_columns_action, params: { columns: columns }.compact
+      assert_select ".alert-danger", text: "Scegli due colonne diverse"
+      assert_nil @user.reload.dashboard_columns
+    end
+  end
+
+  test "every dashboard column renders, and one no longer allowed gives way to the default" do
+    grant_policy("posts_index", "crm")
+    campaigns(:one).communications.create!(contact: contacts(:one))
+    Post.create!(content: "Dash post")
+    task = Task.create!(title: "Dash waiting", user: @user, accepted: true)
+    task.tasks_comments.create!(content: "Question", user: users(:two))
+
+    post :dashboard_columns_action, params: { columns: %w[crm posts] }
+    get :show, params: { id: @user.id }
+    assert_equal [ "Task assegnati", "CRM", "Bacheca" ], card_titles
+    assert_select ".c-page-card", text: /Dash post/
+    assert_select ".c-page-card", text: /#{campaigns(:one).name}/
+
+    @user.users_policies.destroy_all
+    Rails.cache.clear
+    get :show, params: { id: @user.id }
+    assert_equal [ "Task assegnati", "Ore ultimi 7 giorni", "Progetti attivi" ], card_titles
+
+    post :dashboard_columns_action, params: { columns: %w[followed unresolved] }
+    get :show, params: { id: @user.id }
+    assert_equal [ "Task assegnati", "Task seguiti", "Da rispondere" ], card_titles
+    assert_select "#module-tasks-unresolved .card-title", text: "Dash waiting", count: 1
+  end
+
+  test "tracks column sums the last 7 days per day and project" do
+    task = Task.create!(title: "Tracked", user: @user, project: projects(:one), accepted: true)
+    [ [ 0, 1800 ], [ 2, 5400 ], [ 8, 3600 ] ].each { |days_ago, duration| task.add_manual_track!(user: @user, date: Date.current - days_ago, duration: duration) }
+
+    get :show, params: { id: @user.id }
+    assert_select ".c-page-card .fs-4.fw-bold", text: "02h 00m"
+    assert_select ".list-group-item", text: /#{projects(:one).name}\s+02h 00m/
+  end
+
+  test "a profile has fixed columns, with the tracked time only for who manages the users" do
+    grant_policy("users_show")
+    Projects::Member.delete_all
+    other = Project.create!(name: "Not shared", code: "OTHER1", year: 2026)
+    [ projects(:one), other ].each { |project| project.projects_members.create!(user: users(:two), role: "Dev") }
+    projects(:one).projects_members.create!(user: @user, role: "Dev")
+
+    get :show, params: { id: users(:two).id }
+    assert_equal [ "Task assegnati", "Progetti in comune", "Altri progetti" ], card_titles
+    assert_select "#module-projects-shared .c-card", count: 1, text: /#{projects(:one).name}/
+    assert_select "#module-projects-others .c-card", count: 1, text: /Not shared/
+
+    grant_policy("users_edit")
+    Rails.cache.clear
+    get :show, params: { id: users(:two).id }
+    assert_equal [ "Task assegnati", "Ore ultimi 7 giorni", "Progetti attivi" ], card_titles
+    assert_select "a", text: "Personalizza dashboard", count: 0
+  end
+
+  test "a profile shows only the data the viewer may see" do
+    grant_policy("users_show", "users_edit", "only_data_projects_as_member")
+    Projects::Member.delete_all
+    hidden = Project.create!(name: "Hidden project", code: "HIDDEN1", year: 2026)
+    hidden.projects_members.create!(user: users(:two), role: "Dev")
+    task = Task.create!(title: "Hidden task", user: users(:two), project: hidden, accepted: true)
+    task.add_manual_track!(user: users(:two), date: Date.current, duration: 3600)
+
+    get :show, params: { id: users(:two).id }
+    assert_response :success
+    assert_not_includes @response.body, "Hidden task"
+    assert_not_includes @response.body, "Hidden project"
+    assert_select "h3", text: "Nessuna ora tracciata"
   end
 
   test "mobile dashboard shortcuts stay outside the cards and follow the policies" do
@@ -173,6 +255,7 @@ class UsersControllerTest < ActionController::TestCase
   end
 
   test "task cards count in the header and every frame reload updates the counter" do
+    @user.update!(dashboard_columns: %w[followed projects])
     get :show, params: { id: @user.id }
     count = @user.tasks.not_completed.count
     assert_select ".c-page-card__header #module-tasks-assigned-counter", text: count.to_s
@@ -190,5 +273,11 @@ class UsersControllerTest < ActionController::TestCase
     get :show, params: { id: users(:two).id }
     assert_response :success
     assert_select shortcut, count: 0
+  end
+
+  private
+
+  def card_titles
+    css_select(".c-page-card__header > span").map { |title| title.text.strip }
   end
 end

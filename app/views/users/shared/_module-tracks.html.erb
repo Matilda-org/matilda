@@ -1,0 +1,45 @@
+<%
+
+tracks ||= []
+
+days = (0..6).map { |days_ago| Date.current - days_ago }
+time_per_day = tracks.group_by { |track| track.start_at.to_date }.transform_values { |day_tracks| day_tracks.sum(&:duration) }
+time_per_project = tracks.group_by { |track| track.task.project&.name || 'Senza progetto' }.transform_values { |project_tracks| project_tracks.sum(&:duration) }
+max_time = time_per_day.values.max
+
+%>
+
+<% if tracks.any? %>
+  <div class="d-flex justify-content-between align-items-baseline mb-3">
+    <span class="fw-semibold">Totale</span>
+    <span class="fs-4 fw-bold"><%= track_time(time_per_day.values.sum) %></span>
+  </div>
+
+  <ul class="list-unstyled mb-4">
+    <% days.each do |day| %>
+      <% time = time_per_day[day] || 0 %>
+      <li class="mb-2">
+        <div class="d-flex justify-content-between small">
+          <span class="<%= 'fw-bold' if day == Date.current %>"><%= day == Date.current ? 'Oggi' : l(day, format: '%a %d/%m').capitalize %></span>
+          <span class="<%= time.positive? ? 'fw-semibold' : 'text-muted' %>"><%= track_time(time) %></span>
+        </div>
+        <div class="progress" aria-hidden="true">
+          <div class="progress-bar rounded-pill" style="width: <%= (time * 100 / max_time).round if max_time.positive? %>%"></div>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+
+  <h6 class="c-task-group__header mb-2">Per progetto</h6>
+  <ul class="list-group list-group-flush">
+    <% time_per_project.sort_by { |_name, time| -time }.each do |name, time| %>
+      <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+        <span class="min-w-0 text-truncate" title="<%= name %>"><%= name %></span>
+        <span class="fw-semibold text-nowrap"><%= track_time(time) %></span>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <%= render 'shared/placeholder', icon: 'hourglass-split', message: 'Nessuna ora tracciata',
+    text: ('Avvia il tracking da un task: qui trovi il tempo degli ultimi 7 giorni.' if @_is_dashboard) %>
+<% end %>

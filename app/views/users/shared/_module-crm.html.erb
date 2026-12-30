@@ -1,0 +1,11 @@
+<h6 class="c-task-group__header d-flex align-items-center gap-2 mb-2">
+  <span>Da inviare</span>
+  <span class="badge rounded-pill bg-secondary"><%= to_send.size %></span>
+</h6>
+<%= render 'crm/module-communications', communications: to_send, empty_message: 'Niente da inviare', date_label: :created %>
+
+<h6 class="c-task-group__header d-flex align-items-center gap-2 mt-4 mb-2">
+  <span>In attesa di esito</span>
+  <span class="badge rounded-pill bg-info"><%= waiting.size %></span>
+</h6>
+<%= render 'crm/module-communications', communications: waiting, empty_message: 'Nessuna comunicazione in attesa', date_label: :sent %>

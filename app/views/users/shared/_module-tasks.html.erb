@@ -5,6 +5,8 @@ tasks_projects ||= []
 type ||= 'assigned'
 
 turbo_frame_key = "module-tasks-#{type}"
+# These tasks are in the assigned column too: an action reloads the page, or the copy goes stale
+card_turbo_frame_key = type == 'unresolved' ? '_top' : turbo_frame_key
 
 today = Date.today
 grouped_tasks = tasks.group_by do |task|
@@ -50,7 +52,7 @@ sections = [
         </h6>
         <% section_tasks.each do |task| %>
           <div class="mb-3">
-            <%= render 'tasks/shared/card', task: task, turbo_frame_key: turbo_frame_key %>
+            <%= render 'tasks/shared/card', task: task, turbo_frame_key: card_turbo_frame_key %>
           </div>
         <% end %>
       </section>
@@ -61,6 +63,9 @@ sections = [
     <% elsif type == 'assigned' %>
       <%= render 'shared/placeholder', icon: 'check2-circle', message: 'Nessun task da completare',
         text: ('Qui trovi i task assegnati a te, divisi per scadenza.' if @_is_dashboard) %>
+    <% elsif type == 'unresolved' %>
+      <%= render 'shared/placeholder', icon: 'chat-dots', message: 'Nessun commento in attesa',
+        text: 'Qui trovi i tuoi task con un ultimo commento scritto da altri.' %>
     <% else %>
       <%= render 'shared/placeholder', icon: 'eye', message: 'Nessun task seguito',
         text: ('Per seguire un task aggiungi il tuo nome in “Follower”, quando lo crei o lo modifichi.' if @_is_dashboard) %>

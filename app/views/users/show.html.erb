@@ -14,25 +14,6 @@
 
 <%= render 'shared/page-grid' do %>
 
-  <%# Dashboard: tasks come first, projects last %>
-  <% projects_card = capture do %>
-    <%= render 'shared/page-grid-item' do %>
-      <%= render 'shared/page-card',
-        title: "Progetti attivi",
-        counter: @projects.length,
-        classes: 'dashboard-projects',
-        full: true,
-        render_content: 'users/shared/module-projects',
-        render_content_args: {
-          projects: @projects
-        },
-        render_footer: @_is_dashboard ? 'users/shared/module-projects-actions' : nil
-      %>
-    <% end %>
-  <% end %>
-
-  <%= projects_card unless @_is_dashboard %>
-
   <%= render 'shared/page-grid-item' do %>
 
     <%= render 'shared/page-card',
@@ -46,28 +27,15 @@
         tasks: @tasks,
         tasks_projects: @tasks_projects
       },
-      render_footer: @user == @session_user ? 'users/shared/module-tasks-actions' : nil
-    %>
-
-  <% end %>
-  
-  <%= render 'shared/page-grid-item' do %>
-
-    <%= render 'shared/page-card',
-      title: "Task seguiti",
-      counter: @tasks_followed.length,
-      counter_id: "module-tasks-followed-counter",
-      full: true,
-      render_content: 'users/shared/module-tasks',
-      render_content_args: {
-        tasks: @tasks_followed,
-        type: 'followed'
-      },
-      render_footer: nil
+      render_footer: @_is_dashboard ? 'users/shared/module-tasks-actions' : nil
     %>
 
   <% end %>
 
-  <%= projects_card if @_is_dashboard %>
+  <% @columns.each do |column, data| %>
+    <%= render 'shared/page-grid-item' do %>
+      <%= render 'shared/page-card', full: true, **user_column_card(column, data) %>
+    <% end %>
+  <% end %>
 
 <% end %>

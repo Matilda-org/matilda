@@ -1,0 +1,29 @@
+<%
+
+options = @session_user.available_dashboard_columns.map { |key, column| [ column[:title], key ] }
+selected = @session_user.dashboard_columns_changed? ? @session_user.dashboard_columns : @session_user.visible_dashboard_columns
+
+%>
+
+<%= render 'shared/action-container', title: 'Personalizza dashboard' do %>
+  <%= render 'shared/form-errors', item: @session_user %>
+
+  <p class="text-muted">"Task assegnati" resta sempre la prima colonna. Scegli le altre due.</p>
+
+  <%= form_tag users_dashboard_columns_action_path, class: 'c-modal-form', data: { controller: 'form-loading' } do %>
+    <div class="c-modal-form__fields row">
+      <% [ 'Seconda colonna', 'Terza colonna' ].each_with_index do |label, index| %>
+        <div class="col col-12 mb-3">
+          <label for="dashboard_column_<%= index %>" class="form-label"><%= label %></label>
+          <select class="form-select" id="dashboard_column_<%= index %>" name="columns[]" required>
+            <%= options_for_select(options, selected[index]) %>
+          </select>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="c-modal-form__submit">
+      <button type="submit" class="btn btn-primary btn-form-submit" data-form-loading-target="submit">Conferma</button>
+    </div>
+  <% end %>
+<% end %>
