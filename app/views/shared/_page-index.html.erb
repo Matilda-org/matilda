@@ -31,7 +31,7 @@ filtered = params[:search].present? || params[:tags].present? ||
 %>
 
 <% if bulk %>
-<div class="c-bulk-select" data-controller="bulk-select" data-bulk-select-path-value="<%= bulk[:path] %>">
+<div class="c-bulk-select" data-controller="bulk-select" data-action="keydown.esc@document->bulk-select#exitOnEscape" data-bulk-select-path-value="<%= bulk[:path] %>">
   <div class="visually-hidden" role="status" aria-live="polite" data-bulk-select-target="status"></div>
 <% end %>
 

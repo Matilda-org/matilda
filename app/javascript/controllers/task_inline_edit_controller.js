@@ -4,7 +4,7 @@ import { Controller } from '@hotwired/stimulus'
 // input; the form saves into the field's turbo-frame, which the server re-renders
 // as text (or still open, with the error, when the value is invalid).
 // Both save on Enter or blur (date fires change on every typed digit).
-// Esc cancels and gives focus back to the button.
+// Esc cancels and gives focus back to the button (:stop keeps the surrounding modal open).
 export default class extends Controller {
   static targets = ['display', 'trigger', 'form', 'input']
   static values = { mode: String, editing: Boolean, focus: Boolean, original: String }
@@ -28,18 +28,6 @@ export default class extends Controller {
     this.formTarget.hidden = false
     this.inputTarget.focus()
     if (this.modeValue === 'text') this.inputTarget.select()
-  }
-
-  keydown (event) {
-    if (event.key === 'Escape') {
-      // keep the surrounding modal open: Esc only leaves the field
-      event.preventDefault()
-      event.stopPropagation()
-      this.cancel()
-    } else if (event.key === 'Enter') {
-      event.preventDefault()
-      this.save()
-    }
   }
 
   blur () {

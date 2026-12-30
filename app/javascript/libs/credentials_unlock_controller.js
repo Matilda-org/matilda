@@ -21,11 +21,7 @@ export default class extends Controller {
     }
   }
 
-  // Click on the button or a key in the field: checked by hand, as key filters
-  // (keydown.enter) need Stimulus 3.2
   unlock (e) {
-    if (e.type === 'keydown' && e.key !== 'Enter') return
-
     e.preventDefault()
 
     const cryptPassword = unlockCryptPassword(this.phraseValue, this.unlockPasswordTarget.value)

@@ -15,10 +15,7 @@ export default class extends Controller {
     el.style.height = `${el.scrollHeight}px`
   }
 
-  keydown(event) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault()
-      this.element.requestSubmit()
-    }
+  submit() {
+    this.element.requestSubmit()
   }
 }

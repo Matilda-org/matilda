@@ -131,7 +131,7 @@ long_comment_chars = 700
           data-skip-autofocus
           required
           data-comment-form-target="input"
-          data-action="input->comment-form#grow keydown->comment-form#keydown"
+          data-action="input->comment-form#grow keydown.ctrl+enter->comment-form#submit:prevent keydown.meta+enter->comment-form#submit:prevent"
         ><%= draft %></textarea>
         <% if error.present? %>
           <div class="text-danger small mt-1" role="alert"><%= error %></div>

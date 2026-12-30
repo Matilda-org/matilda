@@ -53,10 +53,9 @@ export default class extends Controller {
     if (e.target.closest('[data-vectorsearch-open]')) this.open(e)
   }
 
-  // Checked by hand: key filters (keydown.esc) need Stimulus 3.2. A confirmation
-  // open above the panel takes the key for itself.
+  // A confirmation open above the panel takes the key for itself
   closeOnEscape (e) {
-    if (e.key === 'Escape' && !document.querySelector('dialog[open]')) this.close(e)
+    if (!document.querySelector('dialog[open]')) this.close(e)
   }
 
   open (e) {
@@ -104,8 +103,9 @@ export default class extends Controller {
     this.scrollButtonTarget.hidden = distance < SCROLL_THRESHOLD
   }
 
-  keydown (e) {
-    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return
+  // Shift + Enter goes to a new line; while composing (IME) Enter picks the word
+  submitOnEnter (e) {
+    if (e.isComposing) return
 
     e.preventDefault()
     if (!this.submitTarget.disabled) this.formTarget.requestSubmit()

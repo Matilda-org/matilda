@@ -12,19 +12,16 @@ export default class extends Controller {
     this.selecting = false
     this.lastCount = 0
     this.onClick = this.onClick.bind(this)
-    this.onKeydown = this.onKeydown.bind(this)
     this.onSubmitEnd = this.onSubmitEnd.bind(this)
 
     // Capture phase: runs before the card links (and Turbo) see the click
     this.element.addEventListener('click', this.onClick, true)
-    document.addEventListener('keydown', this.onKeydown)
     // Undo and the move modal live in the action frame, outside this element
     document.addEventListener('turbo:submit-end', this.onSubmitEnd)
   }
 
   disconnect () {
     this.element.removeEventListener('click', this.onClick, true)
-    document.removeEventListener('keydown', this.onKeydown)
     document.removeEventListener('turbo:submit-end', this.onSubmitEnd)
   }
 
@@ -71,8 +68,8 @@ export default class extends Controller {
     this.update()
   }
 
-  onKeydown (event) {
-    if (event.key !== 'Escape' || !this.selecting) return
+  exitOnEscape () {
+    if (!this.selecting) return
     // Esc inside an open modal belongs to the modal
     if (document.querySelector('.modal.show')) return
 

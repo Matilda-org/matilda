@@ -38,7 +38,7 @@ display = if field == 'title' then task.title
     id: "#{frame_id}_input",
     class: input_class,
     aria: { label: field_label, describedby: [ "#{frame_id}_hint", ("#{frame_id}_error" if error) ].compact.join(' '), invalid: (true if error) },
-    data: { task_inline_edit_target: 'input', action: 'keydown->task-inline-edit#keydown blur->task-inline-edit#blur' }
+    data: { task_inline_edit_target: 'input', action: 'keydown.enter->task-inline-edit#save:prevent keydown.esc->task-inline-edit#cancel:prevent:stop blur->task-inline-edit#blur' }
   }
 %>
 <%= turbo_frame_tag frame_id, class: [ "c-inline-edit", frame_class.presence ] do %>

@@ -8,7 +8,7 @@
         </a>
 
         <% if @session_user %>
-          <%= form_tag search_results_path, method: :get, class: "c-global-search mx-3 flex-grow-1", role: "search", data: { turbo_frame: "_top", controller: "global-search", global_search_url_value: search_path, action: "keydown@window->global-search#shortcut click@window->global-search#clickOutside turbo:frame-load->global-search#loaded" } do %>
+          <%= form_tag search_results_path, method: :get, class: "c-global-search mx-3 flex-grow-1", role: "search", data: { turbo_frame: "_top", controller: "global-search", global_search_url_value: search_path, action: "keydown.ctrl+k@window->global-search#shortcut:prevent keydown.meta+k@window->global-search#shortcut:prevent click@window->global-search#clickOutside turbo:frame-load->global-search#loaded" } do %>
             <div class="c-global-search__field">
               <label for="global-search" class="visually-hidden">Cerca progetti, task, credenziali</label>
               <i class="bi bi-search c-global-search__icon" aria-hidden="true"></i>

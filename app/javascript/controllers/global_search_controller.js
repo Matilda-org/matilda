@@ -19,10 +19,7 @@ export default class extends Controller {
     clearTimeout(this.timer)
   }
 
-  shortcut (event) {
-    if (event.key?.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return
-
-    event.preventDefault()
+  shortcut () {
     this.open()
     this.inputTarget.select()
   }

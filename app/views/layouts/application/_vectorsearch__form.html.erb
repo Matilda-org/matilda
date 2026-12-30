@@ -10,7 +10,7 @@
         placeholder="Scrivi un messaggio..."
         maxlength="4000"
         data-vectorsearch-target="textarea"
-        data-action="input->vectorsearch#resize keydown->vectorsearch#keydown"
+        data-action="input->vectorsearch#resize keydown.enter->vectorsearch#submitOnEnter"
       ></textarea>
 
       <button type="submit" class="btn btn-primary vectorsearch__send" data-vectorsearch-target="submit" aria-label="Invia messaggio" disabled>
