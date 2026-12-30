@@ -162,10 +162,10 @@
                     <span class="inline-block bg-accent/10 text-accent text-sm font-semibold px-3 py-1 rounded-full mb-4">Ogni giorno</span>
                     <h3 class="text-2xl sm:text-3xl font-bold text-primary mb-4">La tua giornata in una schermata</h3>
                     <p class="text-dark/70 mb-6">
-                        La dashboard raccoglie le task assegnate e seguite, i progetti attivi e le scorciatoie. Una sidebar unica porta a ogni sezione e la ricerca globale trova tutto al volo.
+                        La dashboard parte dalle task assegnate, ordinate per scadenza. Le altre due colonne le scegli tu: ore degli ultimi giorni, progetti attivi, task seguite e altro.
                     </p>
                     <ul class="space-y-3 text-dark/80">
-                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Ricerca globale su progetti, task e credenziali con <kbd class="px-1.5 py-0.5 rounded bg-light text-primary text-xs font-semibold">⌘K</kbd></li>
+                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span><span>Ricerca globale su progetti, task e credenziali con <kbd class="px-1.5 py-0.5 rounded bg-light text-primary text-xs font-semibold">⌘K</kbd>, con le ricerche recenti a portata di mano</span></li>
                         <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Dettagli in finestre con link diretto, da condividere con un collega</li>
                         <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Azioni reversibili con annullamento immediato, senza conferme inutili</li>
                     </ul>
@@ -185,8 +185,8 @@
                     </p>
                     <ul class="space-y-3 text-dark/80">
                         <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Drag &amp; drop delle task tra i giorni</li>
-                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Checklist, commenti e time tracking su ogni task</li>
-                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Task ripetitive create automaticamente</li>
+                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Task scadute sempre in vista, in una colonna dedicata</li>
+                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Checklist, commenti, time tracking e task ripetitive</li>
                     </ul>
                 </div>
                 <div class="screenshot-frame card-hover" data-aos="fade-left">
@@ -251,6 +251,25 @@
                     <img src="./screenshots/board-project.jpg" alt="Board kanban di progetto" class="w-full block" loading="lazy">
                 </div>
             </div>
+
+            <!-- Feature 5: theme -->
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center mt-24">
+                <div data-aos="fade-right">
+                    <span class="inline-block bg-accent/10 text-accent text-sm font-semibold px-3 py-1 rounded-full mb-4">Aspetto</span>
+                    <h3 class="text-2xl sm:text-3xl font-bold text-primary mb-4">Chiaro, scuro o come il sistema</h3>
+                    <p class="text-dark/70 mb-6">
+                        Ognuno lavora con il tema che preferisce: la scelta vale per il singolo browser, senza cambiare nulla ai colleghi.
+                    </p>
+                    <ul class="space-y-3 text-dark/80">
+                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Tema scuro curato in ogni schermata, non solo colori invertiti</li>
+                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Modalità automatica che segue le impostazioni del dispositivo</li>
+                        <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Interfaccia pensata anche per lo smartphone</li>
+                    </ul>
+                </div>
+                <div class="screenshot-frame card-hover" data-aos="fade-left">
+                    <img src="./screenshots/dashboard-dark.jpg" alt="Dashboard con tema scuro" class="w-full block" loading="lazy">
+                </div>
+            </div>
         </div>
     </section>
 
@@ -286,7 +305,7 @@
                     <span class="inline-block bg-accent/10 text-accent text-sm font-semibold px-3 py-1 rounded-full mb-4">Campagne</span>
                     <h3 class="text-2xl sm:text-3xl font-bold text-primary mb-4">Ogni comunicazione, un passo alla volta</h3>
                     <p class="text-dark/70 mb-6">
-                        Ogni campagna è una board: da inviare, inviata, persa, vinta. Le comunicazioni avanzano solo in avanti e ogni passaggio resta datato, così le statistiche di conversione sono affidabili.
+                        Ogni campagna è una board: da inviare, inviata, persa, presa. Le comunicazioni avanzano solo in avanti e ogni passaggio resta datato, così le statistiche di conversione sono affidabili.
                     </p>
                     <ul class="space-y-3 text-dark/80">
                         <li class="flex items-start"><span class="text-accent mr-3 mt-1">●</span>Segnalazione delle comunicazioni rimaste in silenzio troppo a lungo</li>
@@ -319,6 +338,10 @@
                 <p class="text-lg text-white/70 max-w-2xl mx-auto">
                     Un assistente che conosce i tuoi progetti, rispetta i permessi di chi lo usa e non modifica nulla senza il tuo ok.
                 </p>
+            </div>
+
+            <div class="screenshot-frame max-w-5xl mx-auto mb-16" data-aos="zoom-in-up">
+                <img src="./screenshots/assistant.jpg" alt="Conversazione con l'assistente e proposta da confermare" class="w-full block" loading="lazy">
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -397,7 +420,7 @@
                 <div class="rounded-2xl border border-light p-7 card-hover bg-white" data-aos="fade-up" data-aos-delay="100">
                     <div class="text-3xl mb-4">🛡️</div>
                     <h3 class="text-lg font-bold text-primary mb-2">Sicurezza</h3>
-                    <p class="text-dark/70 text-sm">Content Security Policy, sessioni invalidate al cambio password e gli stessi permessi applicati a interfaccia, API e assistente AI.</p>
+                    <p class="text-dark/70 text-sm">Verifica in due passaggi con app di autenticazione, sessioni invalidate al cambio password e nessuna libreria da CDN esterni. Interfaccia, API e assistente AI applicano gli stessi permessi.</p>
                 </div>
             </div>
         </div>
@@ -407,14 +430,19 @@
     <section id="integrations" class="py-24 bg-primary text-white">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="text-center mb-16" data-aos="fade-up">
-                <span class="text-accent font-semibold uppercase tracking-widest text-sm">Integrazioni</span>
+                <span class="text-light/70 font-semibold uppercase tracking-widest text-sm">Integrazioni</span>
                 <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mt-3 mb-5">Si collega al tuo stack</h2>
                 <p class="text-lg text-white/70 max-w-2xl mx-auto">
-                    Notifiche dove lavora il team e API aperte per collegare i tuoi servizi.
+                    Server MCP per i tuoi assistenti AI, API aperte per i tuoi servizi e notifiche dove lavora il team.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="rounded-2xl bg-white/5 border border-white/10 p-8" data-aos="fade-up">
+                    <div class="text-3xl mb-4">🤖</div>
+                    <h3 class="text-xl font-bold mb-3">Server MCP</h3>
+                    <p class="text-white/70 text-sm">Collega Claude, Cursor, VS Code e altri client AI a progetti, task, ore e CRM. Basta la tua API key personale, con gli stessi permessi che hai nel portale.</p>
+                </div>
                 <div class="rounded-2xl bg-white/5 border border-white/10 p-8" data-aos="fade-up">
                     <div class="text-3xl mb-4">🔌</div>
                     <h3 class="text-xl font-bold mb-3">API REST</h3>
@@ -422,8 +450,8 @@
                 </div>
                 <div class="rounded-2xl bg-white/5 border border-white/10 p-8" data-aos="fade-up" data-aos-delay="100">
                     <div class="text-3xl mb-4">📨</div>
-                    <h3 class="text-xl font-bold mb-3">Email &amp; notifiche</h3>
-                    <p class="text-white/70 text-sm">Aggiornamenti su assegnazioni, commenti e scadenze via email e notifiche in-app.</p>
+                    <h3 class="text-xl font-bold mb-3">Email</h3>
+                    <p class="text-white/70 text-sm">Un'email a ogni task assegnata, con il tuo server SMTP.</p>
                 </div>
                 <div class="rounded-2xl bg-white/5 border border-white/10 p-8" data-aos="fade-up" data-aos-delay="200">
                     <div class="text-3xl mb-4">💬</div>
