@@ -73,6 +73,14 @@
   }
 }
 
+// Tags in the color of the card are light: the full color is for the buttons
+@each $color in danger, warning, success, info, secondary {
+  .c-card--task.bg-#{$color} .badge.bg-#{$color} {
+    background-color: rgba(var(--bs-white-rgb), 0.7) !important;
+    color: var(--bs-dark) !important;
+  }
+}
+
 .c-card__nav-icon {
   position: absolute;
   bottom: 0;
