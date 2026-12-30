@@ -8,6 +8,8 @@ const SCROLL_THRESHOLD = 96
 // Meanwhile the panel shows the message right away with a typing indicator,
 // locks the composer to avoid double sends and offers a retry on failure.
 export default class extends Controller {
+  static values = { chatPath: String }
+
   static targets = [
     'content',
     'background',
@@ -22,6 +24,7 @@ export default class extends Controller {
   ]
 
   chatTargetConnected (chat) {
+    this.lastRenderedAt = Math.max(this.lastRenderedAt || 0, Number(chat.dataset.renderedAt))
     // the server renders UTC (no app time zone): show the viewer's local time
     chat.querySelectorAll('time[datetime]').forEach((time) => {
       time.textContent = new Date(time.dateTime).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })
@@ -168,7 +171,7 @@ export default class extends Controller {
     if (e.detail.success) {
       // The response re-renders an empty composer; reload the chat too, in
       // case the broadcast with the answer was lost (Action Cable offline)
-      this.chatTarget.closest('turbo-frame')?.reload()
+      this.reloadChat()
       return
     }
 
@@ -177,6 +180,26 @@ export default class extends Controller {
     this.resize()
     this.typingTargets.forEach((typing) => typing.remove())
     this.appendError()
+  }
+
+  // Setting src loads the frame; the broadcast ones come without it, and
+  // reload() does nothing there
+  reloadChat () {
+    const frame = this.chatTarget.closest('turbo-frame')
+    if (frame.src) frame.reload()
+    else frame.src = this.chatPathValue
+  }
+
+  // Close broadcasts can arrive in the wrong order: an older chat never
+  // replaces a newer one, or the answer would stay hidden behind the typing
+  // row. Turbo renders after a repaint, so the page may not have the newer yet
+  skipStaleChat (e) {
+    const chat = e.target.templateContent.querySelector('.vectorsearch__chat')
+    if (!chat) return
+
+    const renderedAt = Number(chat.dataset.renderedAt)
+    if (renderedAt < this.lastRenderedAt) e.preventDefault()
+    else this.lastRenderedAt = renderedAt
   }
 
   retry () {

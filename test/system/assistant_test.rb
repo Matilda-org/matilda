@@ -18,6 +18,26 @@ class AssistantTest < ApplicationSystemTestCase
     assert_field "Messaggio per l'assistente", with: ""
   end
 
+  test "a late update never hides a newer answer" do
+    ask("Cosa scade?", answer: "**due** task")
+
+    page.execute_script("addEventListener('turbo:before-stream-render', () => { document.body.dataset.late = 'arrived' })")
+    old_chat = Vectorsearch.new(@user.id)
+    old_chat.define_singleton_method(:messages) { [] }
+    travel_to(1.minute.ago) { old_chat.send(:send_ui_update) }
+
+    assert_selector "body[data-late=arrived]"
+    page.evaluate_async_script("setTimeout(arguments[0], 200)") # Turbo renders after a repaint
+    assert_selector ".vectorsearch__chat-row--assistant strong", text: "due"
+  end
+
+  test "the answer shows up even when its live update is lost" do
+    ask("Cosa scade?", answer: "**due** task")
+    page.execute_script("addEventListener('turbo:before-stream-render', (e) => e.preventDefault(), true)")
+
+    ask("E domani?", answer: "**tre** task")
+  end
+
   test "Esc closes the confirmation first, then the panel" do
     click_link "Cancella conversazione"
     assert_selector "dialog"
@@ -28,5 +48,14 @@ class AssistantTest < ApplicationSystemTestCase
 
     press :escape
     assert_no_selector ".vectorsearch__content.is-open"
+  end
+
+  private
+
+  def ask(question, answer:)
+    with_chat_answer(answer) do
+      find_field("Messaggio per l'assistente").send_keys(question, :enter)
+      assert_selector ".vectorsearch__chat-row--assistant strong", text: answer[/\*\*(.+)\*\*/, 1]
+    end
   end
 end

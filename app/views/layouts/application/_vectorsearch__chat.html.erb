@@ -15,7 +15,7 @@ suggestions << { icon: 'bi-plus-circle', text: 'Crea un task per me con scadenza
 %>
 
 <%= turbo_frame_tag "vectorsearch_#{user_id}_chat" do %>
-  <div class="vectorsearch__chat" data-vectorsearch-target="chat" data-action="scroll->vectorsearch#onScroll" aria-live="polite">
+  <div class="vectorsearch__chat" data-rendered-at="<%= Time.current.to_f %>" data-vectorsearch-target="chat" data-action="scroll->vectorsearch#onScroll" aria-live="polite">
     <% if vectorsearch.messages.length.positive? %>
       <% vectorsearch.messages.each do |message| %>
         <div class="vectorsearch__chat-row vectorsearch__chat-row--<%= message[:role] %>">
