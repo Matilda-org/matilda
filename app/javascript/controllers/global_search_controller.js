@@ -40,8 +40,9 @@ export default class extends Controller {
     this.open()
   }
 
+  // Fires some frames after the new results are drawn: an arrow pressed meanwhile keeps its option
   loaded () {
-    this.highlight(-1)
+    this.highlight(this.options.findIndex((option) => option.classList.contains('is-active')))
     this.announce()
   }
 
