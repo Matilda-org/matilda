@@ -48,7 +48,7 @@ export default class extends Controller {
 
   textareaTargetConnected () {
     this.resize()
-    if (this.isOpen) this.textareaTarget.focus()
+    if (this.isOpen) this.focusComposer()
   }
 
   // The button lives in the navbar, outside this element
@@ -68,7 +68,16 @@ export default class extends Controller {
     this.contentTarget.setAttribute('aria-hidden', 'false')
     this.backgroundTarget.classList.add('is-open')
     this.scrollToBottom()
-    if (this.hasTextareaTarget) this.textareaTarget.focus()
+    this.focusComposer()
+  }
+
+  // Not on touch screens: the keyboard would cover the conversation
+  focusComposer () {
+    if (this.hasTextareaTarget && !this.isTouch) this.textareaTarget.focus()
+  }
+
+  get isTouch () {
+    return window.matchMedia('(pointer: coarse)').matches
   }
 
   close (e) {
@@ -150,6 +159,8 @@ export default class extends Controller {
     // the request body is already built: the composer can be emptied right away
     this.textareaTarget.value = ''
     this.resize()
+    // Turbo gives the focus back to the new composer: leaving it closes the keyboard
+    if (this.isTouch) this.textareaTarget.blur()
 
     this.removeError()
     this.appendUserMessage(text)

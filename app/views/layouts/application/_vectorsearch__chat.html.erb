@@ -68,7 +68,8 @@ suggestions << { icon: 'bi-plus-circle', text: 'Crea un task per me con scadenza
         </span>
         <p class="fw-semibold text-dark mb-1">Come posso aiutarti oggi?</p>
         <p class="small text-muted mb-0">Interrogo progetti, task, ore e CRM tramite il server MCP di Matilda. Le modifiche vengono sempre proposte prima dell'esecuzione.</p>
-        <div class="vectorsearch__chat-suggestions">
+        <%# desktop only: on phones they wrap badly and take the whole screen %>
+        <div class="vectorsearch__chat-suggestions d-none d-md-flex">
           <% suggestions.each do |suggestion| %>
             <button type="button" class="btn btn-sm btn-outline-primary" data-action="vectorsearch#suggest" data-vectorsearch-text-param="<%= suggestion[:text] %>">
               <i class="bi <%= suggestion[:icon] %> me-1" aria-hidden="true"></i><%= suggestion[:text] %>

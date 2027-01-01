@@ -50,7 +50,38 @@ class AssistantTest < ApplicationSystemTestCase
     assert_no_selector ".vectorsearch__content.is-open"
   end
 
+  test "on a phone it fills the screen, without suggestions nor keyboard" do
+    assert_button "Riassumimi lo stato dei progetti attivi"
+    emulate_phone
+    visit current_path
+    click_button "Apri assistente virtuale"
+
+    assert_text "Come posso aiutarti oggi?"
+    assert_no_button "Riassumimi lo stato dei progetti attivi"
+    assert_no_selector "#vectorsearch-message:focus"
+    assert_equal [ 375, 667 ], page.evaluate_script("(({ offsetWidth, offsetHeight }) => [offsetWidth, offsetHeight])(document.querySelector('.vectorsearch__content .card'))")
+
+    # a long answer scrolls inside the chat: the composer stays on screen
+    ask("Cosa scade?", answer: "**due** task\n\n#{"- voce\n" * 60}")
+    assert_selector "#vectorsearch-message:not([readonly])"
+    assert_no_selector "#vectorsearch-message:focus"
+    assert page.evaluate_script("document.querySelector('#vectorsearch-message').getBoundingClientRect().bottom <= 667")
+    assert page.evaluate_script("(({ scrollHeight, clientHeight }) => scrollHeight > clientHeight)(document.querySelector('.vectorsearch__chat'))")
+  ensure
+    browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: false)
+  end
+
   private
+
+  def browser
+    page.driver.browser
+  end
+
+  def emulate_phone
+    browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 375, height: 667, deviceScaleFactor: 2, mobile: true)
+    browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true)
+  end
 
   def ask(question, answer:)
     with_chat_answer(answer) do
