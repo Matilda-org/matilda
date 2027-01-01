@@ -4,26 +4,69 @@ class Vectorsearch
 
   attr_reader :user_id
 
-  # Shared OpenAI chat for the assistant and the extraction helpers. The key is
-  # a setting, so it goes in a per-call context instead of the global config.
-  # Reasoning stays off: the answers are short and it would only add latency and cost.
+  # Models that reject reasoning effort "none" although the RubyLLM registry still lists it
+  ALWAYS_REASONING = /mistral-large-4/
+
+  # RubyLLM caps the Anthropic models missing from its registry at 4096 tokens
+  ANTHROPIC_MAX_OUTPUT_TOKENS = 32_000
+
+  # Whether the AI features can be shown and used
+  def self.configured?
+    Service.current.configured?
+  end
+
+  # Shared chat for the assistant and the extraction helpers, with the service
+  # chosen in the settings. Reasoning stays off where the model allows it: the
+  # answers are short and it would only add latency and cost.
   def self.chat(temperature:)
-    context = RubyLLM.context { |config| config.openai_api_key = Setting.get("vectorsearch_openai_key") }
-    RubyLLM.chat(model: CHAT_MODEL, provider: :openai, context: context)
-      .with_temperature(temperature)
-      .with_thinking(false)
+    service = Service.current
+    chat = service.chat
+    reasoning_off = reasoning_off_options(chat)
+
+    chat.with_thinking(false) if reasoning_off
+    chat.with_temperature(temperature) if temperature_supported?(service, chat.model, reasoning_off)
+    chat.with_max_output_tokens(ANTHROPIC_MAX_OUTPUT_TOKENS) if service.provider == "anthropic" && !chat.model.max_output_tokens
+    chat
   end
 
   # Single-shot request for the form helpers: no tools, so no loop.
   # image is an uploaded file sent along with the text.
-  # With json: true the model is forced to answer with a JSON object, returned parsed.
+  # With json: true the answer is returned parsed: the instructions must ask for a JSON object.
   def self.ask(instructions:, content:, image: nil, json: false, temperature: 0.25)
     chat = chat(temperature: temperature).with_instructions(instructions)
-    chat.with_provider_options(text: { format: { type: "json_object" } }) if json
+    # only the OpenAI Responses API has this format: the other services follow the instructions
+    chat.with_provider_options(text: { format: { type: "json_object" } }) if json && Service.current.openai?
 
     answer = chat.ask(content, with: image).content
-    json ? JSON.parse(answer) : answer.to_s.strip
+    json ? parse_json(answer) : answer.to_s.strip
   end
+
+  # Without a forced format models often wrap the object in a ```json block or a sentence
+  def self.parse_json(answer)
+    JSON.parse(answer.to_s[/\{.*\}/m].to_s)
+  end
+
+  # RubyLLM raises when it does not know how to turn reasoning off for the model:
+  # tried on a copy, since the setting cannot be taken back.
+  def self.reasoning_off_options(chat)
+    return if chat.model.id.match?(ALWAYS_REASONING)
+
+    chat.dup.with_thinking(false).thinking
+  rescue ArgumentError
+    nil
+  end
+  private_class_method :reasoning_off_options
+
+  # Recent reasoning models refuse the temperature, and nothing is known about the
+  # models missing from the registry: in doubt it is left out. OpenAI accepts it with
+  # reasoning off, whatever the registry says; Google asks to remove it from every request.
+  def self.temperature_supported?(service, model, reasoning_off)
+    return false if service.provider == "gemini"
+    return true if service.openai? && reasoning_off&.dig(:effort) == :none
+
+    model.metadata[:temperature] == true
+  end
+  private_class_method :temperature_supported?
 
   # Inside the user's namespace, so clear_messages drops pending proposals too
   # and a user can never confirm someone else's proposal.
@@ -67,8 +110,8 @@ class Vectorsearch
     save_message_in_memory("user", content)
     send_ui_update
 
-    # send custom message if user has not provided an OpenAI API key
-    unless Setting.get("vectorsearch_openai_key")
+    # send custom message if the AI service is not configured
+    unless Vectorsearch.configured?
       save_message_in_memory("assistant", no_api_key_message)
       send_ui_update
       return false
@@ -159,7 +202,7 @@ class Vectorsearch
   end
 
   def no_api_key_message
-    "Ciao, sono l'**Assistente Virtuale**. Per utilizzarmi devi completare la configurazione in fase di registrazione di Matilda 🙂"
+    "Ciao, sono l'**Assistente Virtuale**. Per utilizzarmi devi prima configurare il servizio AI nelle impostazioni di Matilda 🙂"
   end
 
   def prompt_template

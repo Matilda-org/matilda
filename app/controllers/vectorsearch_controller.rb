@@ -58,7 +58,7 @@ class VectorsearchController < ApplicationController
       .with_tools(*VectorsearchTools::BrowserWebTool.new.ruby_llm_tools)
       .ask(params[:url].to_s)
       .content
-    data = JSON.parse(data) rescue nil
+    data = Vectorsearch.parse_json(data) rescue nil
 
     render json: data || { error: "L'assistente non ha restituito dati validi, riprova." }
   end

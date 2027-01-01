@@ -25,7 +25,7 @@ procedures_status = procedures_status_id.blank? ? nil : Procedures::Status.find_
     <div class="col col-12 mb-3">
       <%= rich_text_area_tag :content, task.content %>
 
-      <% if Setting.get('vectorsearch_openai_key') %>
+      <% if Vectorsearch.configured? %>
         <div class="d-flex justify-content-end align-items-center flex-wrap gap-2 mt-2">
           <small class="text-danger text-end" role="alert" data-tasks-form-target="aiError"></small>
           <div class="btn-group btn-group-sm" role="group" aria-label="Azioni assistente">

@@ -29,7 +29,7 @@
             <div class="me-md-2">
               <%= render 'tasks/tracker' %>
             </div>
-            <% if Setting.get('vectorsearch_openai_key') %>
+            <% if Vectorsearch.configured? %>
               <button type="button" class="btn btn-link text-white c-navbar-assistant" data-vectorsearch-open data-controller="tooltip" data-tooltip="Assistente" aria-label="Apri assistente virtuale" aria-haspopup="dialog"><i class="bi bi-robot" aria-hidden="true"></i></button>
             <% end %>
 

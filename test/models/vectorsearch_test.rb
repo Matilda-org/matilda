@@ -71,6 +71,13 @@ class VectorsearchTest < ActiveSupport::TestCase
     assert_equal "Ecco i progetti", Vectorsearch.new(@user.id).messages.last[:content]
   end
 
+  test "send_message explains how to configure the service when there is no key" do
+    Setting.reset("vectorsearch_")
+    assert_not Vectorsearch.new(@user.id).send_message("progetti?")
+
+    assert_match "impostazioni", Vectorsearch.new(@user.id).messages.last[:content]
+  end
+
   test "an empty answer shows the error message instead of an empty bubble" do
     with_chat_answer("") { Vectorsearch.new(@user.id).send_message("progetti?") }
 

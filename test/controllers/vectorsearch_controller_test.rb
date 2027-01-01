@@ -9,7 +9,7 @@ class VectorsearchControllerTest < ActionController::TestCase
     setup_controller_test
   end
 
-  # Replaces the OpenAI call with a canned answer and records the request,
+  # Replaces the AI call with a canned answer and records the request,
   # so the endpoints are tested without network or API key.
   def with_ai_answer(answer)
     requests = []

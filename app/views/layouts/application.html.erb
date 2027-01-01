@@ -141,7 +141,7 @@
     </footer>
 
     <%= render 'layouts/application/action' %>
-    <% if Setting.get('vectorsearch_openai_key') %>
+    <% if Vectorsearch.configured? %>
       <%= render 'layouts/application/vectorsearch' %>
     <% end %>
   </body>

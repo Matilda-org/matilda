@@ -1,4 +1,14 @@
 it:
+  activemodel:
+    attributes:
+      vectorsearch/service:
+        provider: Fornitore
+        api_base: URL del servizio
+        api_key: Chiave API
+        model: Modello
+    errors:
+      messages:
+        invalid_url: deve essere un indirizzo http o https
   activerecord:
     errors:
       messages:

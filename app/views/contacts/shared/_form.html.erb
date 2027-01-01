@@ -17,7 +17,7 @@ path ||= contact.persisted? ? contacts_edit_action_path(contact) : contacts_crea
 
     <%# compilazione AI da firma email o foto del biglietto da visita: i campi
         non sono inviati col form (niente name), servono solo all'assistente %>
-    <% if Setting.get('vectorsearch_openai_key') %>
+    <% if Vectorsearch.configured? %>
       <div class="col col-12 mb-3">
         <div class="border rounded p-3">
           <label for="contact_ai_text" class="form-label"><i class="bi bi-robot me-1"></i>Compila con l'assistente</label>

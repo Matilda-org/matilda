@@ -31,10 +31,11 @@ class SettingsController < ApplicationController
   end
 
   def edit_vectorsearch_action
-    p = params.permit(:vectorsearch_openai_key)
-    Setting.set("vectorsearch_openai_key", p[:vectorsearch_openai_key]) if p[:vectorsearch_openai_key].present?
+    service = Vectorsearch::Service.current
+    attributes = Vectorsearch::Service::SETTINGS.transform_values { |key| params.permit(key)[key] }.compact
+    return redirect_to(settings_path) if service.update(attributes)
 
-    redirect_to settings_path
+    render partial: "settings/shared/form-vectorsearch", locals: { service: service }, status: :unprocessable_entity
   end
 
   def edit_slack_action

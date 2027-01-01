@@ -1,3 +1,5 @@
+<% service ||= Vectorsearch::Service.current %>
+
 <%= turbo_frame_tag 'form_vectorsearch' do %>
 
   <div class="alert alert-secondary" role="alert">
@@ -9,12 +11,43 @@
     </ul>
   </div>
 
-  <%= form_tag settings_edit_vectorsearch_action_path, class: 'd-flex flex-column', data: { turbo_frame: '_self', controller: 'form-loading' } do %>
-    <div class="col col-12 mb-3">
-      <label for="vectorsearch_openai_key" class="form-label">Chiave api OpenAI</label>
-      <input type="password" class="form-control" id="vectorsearch_openai_key" name="vectorsearch_openai_key" value="<%= Setting.get('vectorsearch_openai_key') %>">
+  <%= render 'shared/form-errors', item: service %>
+
+  <%= form_tag settings_edit_vectorsearch_action_path, class: 'd-flex flex-column', data: { turbo_frame: '_self', controller: 'form-loading ai-service', ai_service_default_model_value: Vectorsearch::CHAT_MODEL } do %>
+    <div class="mb-3">
+      <label for="vectorsearch_provider" class="form-label required">Fornitore</label>
+      <%= select_tag :vectorsearch_provider, options_for_select(Vectorsearch::Service::PROVIDERS.map { |key, provider| [provider[:label], key] }, service.provider), class: "form-select #{field_error_class(service, :provider)}", data: { ai_service_target: 'provider', action: 'ai-service#changeProvider' } %>
+      <%= field_error_feedback(service, :provider) %>
     </div>
-    
+
+    <%= tag.div class: 'mb-3', hidden: !service.custom?, data: { ai_service_target: 'apiBase' } do %>
+      <label for="vectorsearch_api_base" class="form-label required">URL del servizio</label>
+      <input type="url" class="form-control <%= field_error_class(service, :api_base) %>" id="vectorsearch_api_base" name="vectorsearch_api_base" value="<%= service.api_base %>" placeholder="https://api.esempio.com/v1" autocomplete="off" aria-describedby="vectorsearch_api_base_help">
+      <%= field_error_feedback(service, :api_base) %>
+      <div id="vectorsearch_api_base_help" class="form-text">Indirizzo base delle API compatibili con OpenAI (chat completions), di solito termina con /v1.</div>
+    <% end %>
+
+    <%# the saved key never reaches the page: only whether there is one %>
+    <div class="mb-3">
+      <label for="vectorsearch_openai_key" class="form-label">Chiave API</label>
+      <input type="password" class="form-control <%= field_error_class(service, :api_key) %>" id="vectorsearch_openai_key" name="vectorsearch_openai_key" placeholder="<%= Vectorsearch.configured? ? 'Chiave già presente' : 'Incolla la chiave' %>" autocomplete="new-password" aria-describedby="vectorsearch_openai_key_help">
+      <%= field_error_feedback(service, :api_key) %>
+      <div id="vectorsearch_openai_key_help" class="form-text"><%= 'Lascia vuoto per mantenere quella attuale. ' if Vectorsearch.configured? %>Se cambi fornitore o URL va inserita di nuovo. Se il servizio non la richiede, scrivi un valore qualsiasi.</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="vectorsearch_model" class="form-label">Modello</label>
+      <input type="text" class="form-control <%= field_error_class(service, :model) %>" id="vectorsearch_model" name="vectorsearch_model" value="<%= service.model %>" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="vectorsearch_model_help" data-ai-service-target="model">
+      <%= field_error_feedback(service, :model) %>
+      <div id="vectorsearch_model_help" class="form-text">Scegli tra i suggerimenti o scrivi l'ID di un altro modello. Deve supportare i tools e leggere le immagini (serve per creare un contatto da una foto).</div>
+    </div>
+
+    <% Vectorsearch::Service::PROVIDERS.each_key do |provider| %>
+      <datalist id="ai-models-<%= provider %>">
+        <% Vectorsearch::Service.suggested_models(provider).each do |id| %><option value="<%= id %>"></option><% end %>
+      </datalist>
+    <% end %>
+
     <div class="d-flex justify-content-end">
       <a href="<%= settings_reset_action_path(key: 'vectorsearch') %>" data-turbo-method="post" data-turbo-confirm="<%= turbo_confirm('Sei sicuro di procedere?', label: 'Reset', danger: true) %>" class="btn btn-link">Reset</a>
       <button type="submit" class="btn btn-primary" data-form-loading-target="submit">Conferma</button>
